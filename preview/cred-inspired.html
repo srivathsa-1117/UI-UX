@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRESTIGE — Premium Members Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<style>
+  :root {
+    --gold: #F7C948;
+    --gold-dim: #C9A227;
+    --gold-pale: rgba(247,201,72,0.12);
+    --bg: #080808;
+    --bg2: #0D0D0D;
+    --bg3: #111111;
+    --white: #FFFFFF;
+    --muted: rgba(255,255,255,0.5);
+    --border: rgba(247,201,72,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── Custom Cursor ─── */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(247,201,72,0.6);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.12s ease, width 0.3s, height 0.3s, opacity 0.3s;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* ─── Canvas BG ─── */
+  #canvas-bg {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.55;
+  }
+
+  /* ─── Noise Texture ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(8,8,8,0.4);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(247,201,72,0.08);
+    transition: padding 0.4s;
+  }
+  nav.scrolled { padding: 14px 60px; background: rgba(8,8,8,0.8); }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 22px; letter-spacing: 0.08em;
+    background: linear-gradient(135deg, #F7C948 0%, #FFF8E1 50%, #C9A227 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    padding: 10px 28px;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-size: 13px; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .nav-cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.3s;
+    z-index: -1;
+  }
+  .nav-cta:hover { color: #080808; }
+  .nav-cta:hover::before { transform: scaleX(1); }
+
+  /* ─── SECTIONS BASE ─── */
+  section { position: relative; z-index: 2; }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 140px 60px 80px;
+    gap: 40px;
+  }
+
+  .hero-left { position: relative; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    background: rgba(247,201,72,0.06);
+    padding: 8px 18px;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 40px;
+    backdrop-filter: blur(8px);
+  }
+  .hero-badge span {
+    width: 6px; height: 6px; background: var(--gold);
+    border-radius: 50%; animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.6); }
+  }
+
+  .hero-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 6.5vw, 96px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+  }
+  .hero-headline .grad {
+    background: linear-gradient(135deg, #F7C948 0%, #FFF3CC 40%, #C9A227 70%, #F7C948 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 4s ease infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .hero-headline .italic {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,0.9);
+    -webkit-text-fill-color: rgba(255,255,255,0.9);
+  }
+
+  .hero-desc {
+    font-size: 16px; line-height: 1.8;
+    color: var(--muted); max-width: 440px;
+    margin-bottom: 48px;
+  }
+
+  .hero-actions { display: flex; gap: 20px; align-items: center; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 36px;
+    background: linear-gradient(135deg, #F7C948, #C9A227);
+    color: #080808; font-weight: 700; font-size: 14px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none;
+    position: relative; overflow: hidden;
+    box-shadow: 0 0 40px rgba(247,201,72,0.3), 0 8px 24px rgba(0,0,0,0.5);
+    transition: all 0.3s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 60px rgba(247,201,72,0.5), 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .btn-primary svg { width: 16px; height: 16px; transition: transform 0.3s; }
+  .btn-primary:hover svg { transform: translateX(4px); }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 24px;
+    color: rgba(255,255,255,0.7);
+    font-size: 14px; letter-spacing: 0.04em;
+    text-decoration: none; border: none; background: none;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost svg { width: 40px; height: 40px; transition: transform 0.3s; }
+  .btn-ghost:hover svg { transform: scale(1.1); }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .hero-card {
+    position: relative;
+    width: 360px; height: 220px;
+    transform: perspective(1000px) rotateY(-15deg) rotateX(8deg);
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+  }
+  .hero-card:hover {
+    transform: perspective(1000px) rotateY(-5deg) rotateX(4deg);
+  }
+
+  .card-face {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1a1206 100%);
+    border: 1px solid rgba(247,201,72,0.25);
+    padding: 28px 32px;
+    position: relative; overflow: hidden;
+    box-shadow:
+      0 40px 80px rgba(0,0,0,0.8),
+      0 0 60px rgba(247,201,72,0.08),
+      inset 0 1px 0 rgba(247,201,72,0.15);
+  }
+  .card-face::before {
+    content: ''; position: absolute;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(ellipse at 70% 30%, rgba(247,201,72,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .card-chip {
+    width: 44px; height: 34px;
+    background: linear-gradient(135deg, #C9A227, #F7C948, #8B6914);
+    border-radius: 4px; margin-bottom: 32px;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .card-chip::after {
+    content: ''; position: absolute; inset: 3px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 2px;
+  }
+
+  .card-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; letter-spacing: 0.25em;
+    color: rgba(247,201,72,0.9);
+    margin-bottom: 16px;
+  }
+
+  .card-meta {
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .card-name {
+    font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+  }
+  .card-name strong {
+    display: block; font-size: 16px; color: var(--white); margin-top: 2px;
+    letter-spacing: 0.08em;
+  }
+  .card-logo {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 20px;
+    background: linear-gradient(135deg, #F7C948, #C9A227);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .card-glow {
+    position: absolute;
+    bottom: -60px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(247,201,72,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .floating-stats {
+    position: absolute;
+    right: -80px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .stat-pill {
+    background: rgba(13,13,13,0.9);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    padding: 12px 20px;
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(247,201,72,0.05);
+    transition: transform 0.3s;
+  }
+  .stat-pill:hover { transform: translateX(-4px); }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 20px; color: var(--gold);
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+
+  /* ─── MARQUEE ─── */
+  .marquee-wrap {
+    border-top: 1px solid rgba(247,201,72,0.06);
+    border-bottom: 1px solid rgba(247,201,72,0.06);
+    background: rgba(247,201,72,0.03);
+    padding: 16px 0;
+    overflow: hidden; white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex; gap: 0;
+    animation: marquee 20s linear infinite;
+  }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .marquee-item {
+    display: inline-flex; align-items: center; gap: 16px;
+    padding: 0 32px;
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(247,201,72,0.5);
+  }
+  .marquee-dot { width: 4px; height: 4px; background: var(--gold-dim); border-radius: 50%; }
+
+  /* ─── NUMBERS SECTION ─── */
+  #numbers {
+    padding: 120px 60px;
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 1px;
+    background: rgba(247,201,72,0.06);
+  }
+  .num-cell {
+    background: var(--bg); padding: 60px 40px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+  }
+  .num-cell:hover { background: rgba(247,201,72,0.03); }
+  .num-cell::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0); transition: transform 0.4s;
+  }
+  .num-cell:hover::before { transform: scaleX(1); }
+  .num-value {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 64px; line-height: 1;
+    background: linear-gradient(135deg, #F7C948, #FFF3CC);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .num-label {
+    font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── FEATURES ─── */
+  #features {
+    padding: 140px 60px;
+  }
+  .section-tag {
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-tag::before {
+    content: ''; display: block; width: 40px; height: 1px; background: var(--gold);
+  }
+  .section-heading {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(36px, 4vw, 58px);
+    line-height: 1.05; letter-spacing: -0.02em;
+    margin-bottom: 80px; max-width: 540px;
+  }
+  .section-heading .grad {
+    background: linear-gradient(135deg, #F7C948, #FFF3CC, #C9A227);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1px;
+    background: rgba(247,201,72,0.06);
+  }
+  .feat-card {
+    background: var(--bg2);
+    padding: 48px 40px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+    cursor: pointer;
+  }
+  .feat-card:hover { background: rgba(247,201,72,0.04); }
+  .feat-card.large { grid-row: span 2; }
+  .feat-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at var(--mx,50%) var(--my,50%), rgba(247,201,72,0.08) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .feat-card:hover::after { opacity: 1; }
+
+  .feat-icon {
+    width: 52px; height: 52px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 28px;
+    color: var(--gold);
+    background: rgba(247,201,72,0.06);
+  }
+  .feat-icon svg { width: 24px; height: 24px; }
+
+  .feat-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 22px; margin-bottom: 14px; letter-spacing: -0.01em;
+  }
+  .feat-desc { font-size: 15px; line-height: 1.7; color: var(--muted); }
+
+  .feat-3d-container {
+    margin-top: 48px;
+    width: 100%; height: 220px;
+    position: relative;
+  }
+  #feature-canvas { width: 100%; height: 100%; }
+
+  .feat-highlight {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    transform: scaleX(0); transition: transform 0.5s;
+  }
+  .feat-card:hover .feat-highlight { transform: scaleX(1); }
+
+  /* ─── REWARDS ─── */
+  #rewards {
+    padding: 140px 60px;
+    background: linear-gradient(180deg, var(--bg) 0%, rgba(247,201,72,0.02) 50%, var(--bg) 100%);
+  }
+  .rewards-layout {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: center;
+  }
+  .rewards-list { display: flex; flex-direction: column; gap: 2px; }
+  .reward-item {
+    display: flex; align-items: flex-start; gap: 24px;
+    padding: 28px 32px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .reward-item.active {
+    background: rgba(247,201,72,0.04);
+    border-color: var(--border);
+  }
+  .reward-item.active .reward-num {
+    color: var(--gold);
+    background: rgba(247,201,72,0.1);
+    border-color: rgba(247,201,72,0.3);
+  }
+  .reward-num {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-family: 'Syne', sans-serif; font-weight: 700;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .reward-content h4 {
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .reward-content p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .rewards-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #rewards-canvas { width: 100%; height: 480px; }
+
+  /* ─── TESTIMONIALS ─── */
+  #testimonials { padding: 140px 60px; }
+  .testimonials-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+    background: rgba(247,201,72,0.06);
+    margin-top: 60px;
+  }
+  .testi-card {
+    background: var(--bg2); padding: 40px 36px;
+    transition: background 0.3s;
+  }
+  .testi-card:hover { background: rgba(247,201,72,0.03); }
+  .testi-stars {
+    display: flex; gap: 4px; margin-bottom: 20px;
+  }
+  .star {
+    width: 14px; height: 14px; fill: var(--gold);
+  }
+  .testi-quote {
+    font-size: 15px; line-height: 1.8; color: rgba(255,255,255,0.8);
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+  .testi-author { display: flex; align-items: center; gap: 14px; }
+  .testi-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(247,201,72,0.3), rgba(247,201,72,0.1));
+    border: 1px solid rgba(247,201,72,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+    color: var(--gold);
+  }
+  .testi-info strong { display: block; font-size: 14px; font-weight: 600; }
+  .testi-info span { font-size: 12px; color: var(--muted); }
+
+  /* ─── CTA ─── */
+  #cta {
+    padding: 160px 60px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  #cta::before {
+    content: ''; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(247,201,72,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-subhead {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(42px, 5.5vw, 80px);
+    line-height: 1; letter-spacing: -0.03em;
+    margin: 20px auto 32px; max-width: 700px;
+  }
+  .cta-subhead .grad {
+    background: linear-gradient(135deg, #F7C948 0%, #FFF8E1 50%, #C9A227 100%);
+    background-size: 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 4s ease infinite;
+  }
+  .cta-desc { font-size: 16px; color: var(--muted); max-width: 480px; margin: 0 auto 48px; line-height: 1.8; }
+  .cta-actions { display: flex; justify-content: center; gap: 20px; }
+
+  .btn-outline {
+    padding: 16px 36px;
+    border: 1px solid rgba(247,201,72,0.3);
+    color: var(--gold); font-size: 14px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold); background: rgba(247,201,72,0.06); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid rgba(247,201,72,0.08);
+    padding: 60px 60px 40px;
+    position: relative; z-index: 2;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px;
+    margin-bottom: 60px;
+  }
+  .footer-brand p { font-size: 14px; color: var(--muted); line-height: 1.8; margin-top: 16px; max-width: 280px; }
+  .footer-col h5 {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul a {
+    font-size: 14px; color: var(--muted); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-col ul a:hover { color: var(--white); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.04);
+    font-size: 12px; color: rgba(255,255,255,0.3);
+  }
+
+  /* ─── Scroll Fade-Up ─── */
+  .fade-up {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  .fade-up:nth-child(2) { transition-delay: 0.1s; }
+  .fade-up:nth-child(3) { transition-delay: 0.2s; }
+  .fade-up:nth-child(4) { transition-delay: 0.3s; }
+
+  /* ─── Progress Bar ─── */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: linear-gradient(90deg, #F7C948, #C9A227);
+    z-index: 200; width: 0%;
+    transition: width 0.1s;
+    box-shadow: 0 0 10px rgba(247,201,72,0.6);
+  }
+
+  @media (max-width: 900px) {
+    #hero { grid-template-columns: 1fr; padding: 120px 24px 60px; }
+    .hero-right { display: none; }
+    #numbers { grid-template-columns: repeat(2,1fr); padding: 80px 24px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feat-card.large { grid-row: auto; }
+    .rewards-layout { grid-template-columns: 1fr; }
+    #rewards-canvas { height: 300px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="canvas-bg"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">PRESTIGE</a>
+  <ul class="nav-links">
+    <li><a href="#features">Benefits</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#testimonials">Members</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Join Now</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-badge fade-up">
+      <span></span> Exclusive Membership Open
+    </div>
+    <h1 class="hero-headline fade-up">
+      <span class="grad">Rewards</span><br>
+      <span class="italic">for the</span><br>
+      <span class="grad">Privileged</span>
+    </h1>
+    <p class="hero-desc fade-up">
+      The most exclusive membership program for those who demand more. Every rupee spent unlocks a world of unparalleled privileges, rewards, and experiences.
+    </p>
+    <div class="hero-actions fade-up">
+      <a href="#cta" class="btn-primary">
+        Get Invited
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <button class="btn-ghost">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="31" stroke="rgba(247,201,72,0.3)" stroke-width="1"/>
+          <polygon points="26,20 46,32 26,44" fill="rgba(247,201,72,0.8)"/>
+        </svg>
+        Watch Film
+      </button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div style="position:relative">
+      <div class="hero-card" id="hero-card">
+        <div class="card-face">
+          <div class="card-chip"></div>
+          <div class="card-number">•••• •••• •••• 9821</div>
+          <div class="card-meta">
+            <div class="card-name">Member<strong>ARJUN MEHTA</strong></div>
+            <div class="card-logo">PRESTIGE</div>
+          </div>
+          <div class="card-glow"></div>
+        </div>
+      </div>
+      <div class="floating-stats">
+        <div class="stat-pill fade-up">
+          <div class="stat-num">₹2.4L</div>
+          <div class="stat-lbl">Rewards Earned</div>
+        </div>
+        <div class="stat-pill fade-up">
+          <div class="stat-num">12×</div>
+          <div class="stat-lbl">Cashback Rate</div>
+        </div>
+        <div class="stat-pill fade-up">
+          <div class="stat-num">850+</div>
+          <div class="stat-lbl">Credit Score</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item">Premium Rewards<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Zero Annual Fee<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Airport Lounge Access<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Concierge 24/7<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Travel Insurance<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Golf Privileges<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Luxury Dining<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Premium Rewards<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Zero Annual Fee<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Airport Lounge Access<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Concierge 24/7<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Travel Insurance<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Golf Privileges<span class="marquee-dot"></span></div>
+    <div class="marquee-item">Luxury Dining<span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- NUMBERS -->
+<section id="numbers">
+  <div class="num-cell fade-up">
+    <div class="num-value" data-target="14">0</div>
+    <div class="num-label">Million+ Members</div>
+  </div>
+  <div class="num-cell fade-up">
+    <div class="num-value" data-target="800">0</div>
+    <div class="num-label">Brand Partners</div>
+  </div>
+  <div class="num-cell fade-up">
+    <div class="num-value" data-target="98">0</div>
+    <div class="num-label">NPS Score</div>
+  </div>
+  <div class="num-cell fade-up">
+    <div class="num-value" data-prefix="₹" data-target="2.4">0</div>
+    <div class="num-label">Trillion Rewards Given</div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-tag fade-up">Benefits</div>
+  <h2 class="section-heading fade-up">
+    Privileges that<br>redefine <span class="grad">luxury</span>
+  </h2>
+  <div class="features-grid">
+    <div class="feat-card large fade-up" id="feat-main">
+      <div class="feat-icon">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+        </svg>
+      </div>
+      <div class="feat-title">Real-Time Rewards Engine</div>
+      <div class="feat-desc">Every transaction instantly converted to maximum value. Our AI-powered engine finds the best reward at lightning speed.</div>
+      <div class="feat-3d-container">
+        <canvas id="feature-canvas"></canvas>
+      </div>
+      <div class="feat-highlight"></div>
+    </div>
+    <div class="feat-card fade-up">
+      <div class="feat-icon">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+      </div>
+      <div class="feat-title">Lounge Access Worldwide</div>
+      <div class="feat-desc">1,300+ airport lounges across 130 countries. Travel in absolute comfort.</div>
+      <div class="feat-highlight"></div>
+    </div>
+    <div class="feat-card fade-up">
+      <div class="feat-icon">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+      </div>
+      <div class="feat-title">Zero-Fee Insurance Cover</div>
+      <div class="feat-desc">₹1 Crore travel insurance, purchase protection, and fraud cover — all complimentary.</div>
+      <div class="feat-highlight"></div>
+    </div>
+    <div class="feat-card fade-up">
+      <div class="feat-icon">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/>
+        </svg>
+      </div>
+      <div class="feat-title">24/7 Elite Concierge</div>
+      <div class="feat-desc">Your personal lifestyle manager, one tap away at any hour.</div>
+      <div class="feat-highlight"></div>
+    </div>
+    <div class="feat-card fade-up">
+      <div class="feat-icon">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+        </svg>
+      </div>
+      <div class="feat-title">Smart Spend Analytics</div>
+      <div class="feat-desc">AI-driven insights that optimize every purchase for maximum reward yield.</div>
+      <div class="feat-highlight"></div>
+    </div>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section id="rewards">
+  <div class="rewards-layout">
+    <div>
+      <div class="section-tag fade-up">How It Works</div>
+      <h2 class="section-heading fade-up">
+        Your rewards,<br><span class="grad">amplified</span>
+      </h2>
+      <div class="rewards-list">
+        <div class="reward-item active fade-up" data-reward="0">
+          <div class="reward-num">01</div>
+          <div class="reward-content">
+            <h4>Spend on Credit Card</h4>
+            <p>Use your PRESTIGE card for all purchases. Every rupee counts toward higher tier benefits.</p>
+          </div>
+        </div>
+        <div class="reward-item fade-up" data-reward="1">
+          <div class="reward-num">02</div>
+          <div class="reward-content">
+            <h4>Points Multiply Instantly</h4>
+            <p>Earn up to 12x reward points with our tiered acceleration system across all categories.</p>
+          </div>
+        </div>
+        <div class="reward-item fade-up" data-reward="2">
+          <div class="reward-num">03</div>
+          <div class="reward-content">
+            <h4>Redeem for True Value</h4>
+            <p>Convert points to cash, miles, hotel stays, or exclusive experiences — at 1:1 value always.</p>
+          </div>
+        </div>
+        <div class="reward-item fade-up" data-reward="3">
+          <div class="reward-num">04</div>
+          <div class="reward-content">
+            <h4>Tier Up Automatically</h4>
+            <p>Unlock Platinum, Black, and Obsidian tiers as you spend — each with exponentially better benefits.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rewards-visual">
+      <canvas id="rewards-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-tag fade-up">Members</div>
+  <h2 class="section-heading fade-up" style="max-width:100%">
+    Loved by <span class="grad">14 million</span> members
+  </h2>
+  <div class="testimonials-grid">
+    <div class="testi-card fade-up">
+      <div class="testi-stars">
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <p class="testi-quote">"I've earned more in rewards in 6 months than I did in 3 years with my old card. The lounge access alone is worth it."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">R</div>
+        <div class="testi-info"><strong>Rohan Sharma</strong><span>Entrepreneur, Mumbai</span></div>
+      </div>
+    </div>
+    <div class="testi-card fade-up">
+      <div class="testi-stars">
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <p class="testi-quote">"The concierge service got me a table at a fully booked restaurant in Paris. That's the kind of magic PRESTIGE delivers."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">P</div>
+        <div class="testi-info"><strong>Priya Nair</strong><span>Investment Banker, Bangalore</span></div>
+      </div>
+    </div>
+    <div class="testi-card fade-up">
+      <div class="testi-stars">
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <p class="testi-quote">"Switching to PRESTIGE Black was the best financial decision I made. My points funded an entire Europe trip."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div class="testi-info"><strong>Aryan Kapoor</strong><span>Founder & CEO, Delhi</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="section-tag fade-up" style="justify-content:center">Limited Invites</div>
+  <h2 class="cta-subhead fade-up">
+    Ready to join the<br><span class="grad">privileged few?</span>
+  </h2>
+  <p class="cta-desc fade-up">Membership is by invitation only. Apply now and a PRESTIGE advisor will contact you within 24 hours.</p>
+  <div class="cta-actions fade-up">
+    <a href="#" class="btn-primary">
+      Request Invitation
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#" class="btn-outline">Learn More</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo" style="font-size:26px">PRESTIGE</a>
+      <p>India's most exclusive membership program for high-net-worth individuals who expect nothing less than perfection.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#">Membership</a></li>
+        <li><a href="#">Rewards</a></li>
+        <li><a href="#">Concierge</a></li>
+        <li><a href="#">Insurance</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Compliance</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 PRESTIGE. All rights reserved.</span>
+    <span>Regulated by RBI | Member of NPCI</span>
+  </div>
+</footer>
+
+<script>
+// ─── Cursor ───
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.querySelectorAll('a, button, .feat-card, .reward-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '60px'; ring.style.height = '60px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '40px'; ring.style.height = '40px';
+  });
+});
+
+// ─── Scroll Progress ───
+window.addEventListener('scroll', () => {
+  const s = document.documentElement.scrollTop;
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (s/h*100) + '%';
+  document.getElementById('navbar').classList.toggle('scrolled', s > 60);
+});
+
+// ─── Hero Card 3D Tilt ───
+const heroCard = document.getElementById('hero-card');
+document.addEventListener('mousemove', e => {
+  if (!heroCard) return;
+  const rect = heroCard.getBoundingClientRect();
+  const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+  const dx = (e.clientX - cx) / 300, dy = (e.clientY - cy) / 300;
+  heroCard.style.transform = `perspective(1000px) rotateY(${-15 + dx*15}deg) rotateX(${8 - dy*8}deg)`;
+});
+
+// ─── IntersectionObserver ───
+const fadeEls = document.querySelectorAll('.fade-up');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+fadeEls.forEach(el => obs.observe(el));
+
+// ─── Counter Anim ───
+function animateCount(el) {
+  const target = parseFloat(el.dataset.target);
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const isDecimal = target % 1 !== 0;
+  let start = 0;
+  const duration = 2000;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = target * eased;
+    el.textContent = prefix + (isDecimal ? val.toFixed(1) : Math.round(val)) + (suffix || (isDecimal ? 'T' : '+'));
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const numObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { animateCount(e.target); numObs.unobserve(e.target); } });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-target]').forEach(el => numObs.observe(el));
+
+// ─── Feature Card Mouse Glow ───
+document.querySelectorAll('.feat-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
+// ─── Rewards Accordion ───
+document.querySelectorAll('.reward-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.reward-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+// ─── THREE.JS BACKGROUND ───
+(function initBG() {
+  const canvas = document.getElementById('canvas-bg');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.z = 5;
+
+  // Particle field
+  const count = 2000;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i*3]   = (Math.random() - 0.5) * 30;
+    positions[i*3+1] = (Math.random() - 0.5) * 30;
+    positions[i*3+2] = (Math.random() - 0.5) * 20;
+    const t = Math.random();
+    colors[i*3]   = 0.97 * t + 0.1 * (1-t);
+    colors[i*3+1] = 0.79 * t + 0.05 * (1-t);
+    colors[i*3+2] = 0.28 * t + 0.0 * (1-t);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const mat = new THREE.PointsMaterial({ size: 0.06, vertexColors: true, transparent: true, opacity: 0.7 });
+  scene.add(new THREE.Points(geo, mat));
+
+  // Floating torus knots
+  const torusMat = new THREE.MeshBasicMaterial({
+    color: 0xF7C948, wireframe: true, transparent: true, opacity: 0.06
+  });
+  const tori = [];
+  [
+    [0, 3, -5, 1.4], [-4, -2, -8, 0.9], [5, 1, -10, 1.1]
+  ].forEach(([x, y, z, s]) => {
+    const t = new THREE.Mesh(new THREE.TorusKnotGeometry(s, s*0.3, 80, 12), torusMat);
+    t.position.set(x, y, z);
+    tori.push(t);
+    scene.add(t);
+  });
+
+  // Icosahedron
+  const icoMat = new THREE.MeshBasicMaterial({
+    color: 0xC9A227, wireframe: true, transparent: true, opacity: 0.05
+  });
+  const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(2.5, 1), icoMat);
+  ico.position.set(3, -1, -6);
+  scene.add(ico);
+
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.005;
+    camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.02;
+    camera.position.y += (mouseY * 1.5 - camera.position.y) * 0.02;
+    camera.lookAt(0, 0, 0);
+
+    tori.forEach((tor, i) => {
+      tor.rotation.x = t * (0.2 + i * 0.1);
+      tor.rotation.y = t * (0.15 + i * 0.08);
+    });
+    ico.rotation.x = t * 0.12;
+    ico.rotation.y = t * 0.08;
+
+    // Pulsate particles
+    mat.opacity = 0.5 + Math.sin(t * 2) * 0.15;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ─── FEATURE CANVAS (mini 3D) ───
+(function initFeatureCanvas() {
+  const canvas = document.getElementById('feature-canvas');
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const w = canvas.offsetWidth || 400, h = 220;
+  renderer.setSize(w, h);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, w/h, 0.1, 100);
+  camera.position.z = 4;
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Hexagonal grid
+  const hexGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.05, 6);
+  const hexMat = new THREE.MeshBasicMaterial({ color: 0xF7C948, wireframe: true, transparent: true, opacity: 0.4 });
+  for (let r = -2; r <= 2; r++) {
+    for (let c = -3; c <= 3; c++) {
+      const x = c * 0.95 + (r % 2 === 0 ? 0 : 0.475);
+      const y = r * 0.82;
+      const h = new THREE.Mesh(hexGeo, hexMat);
+      h.position.set(x, y, 0);
+      h.userData.baseY = y;
+      h.userData.offset = Math.random() * Math.PI * 2;
+      group.add(h);
+    }
+  }
+
+  // Rising bar chart
+  const barMat = new THREE.MeshBasicMaterial({ color: 0xF7C948, transparent: true, opacity: 0.6 });
+  const bars = [];
+  [0.3, 0.7, 0.5, 1, 0.8, 0.6, 0.9].forEach((h, i) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, 0.12), barMat);
+    bar.position.set(-1.5 + i * 0.5, h/2 - 0.8, 0.2);
+    bar.userData.targetH = h;
+    scene.add(bar);
+    bars.push(bar);
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.02;
+    group.rotation.y = Math.sin(t * 0.3) * 0.3;
+    group.children.forEach(hex => {
+      hex.position.y = hex.userData.baseY + Math.sin(t + hex.userData.offset) * 0.08;
+    });
+    bars.forEach((bar, i) => {
+      const pulse = 1 + Math.sin(t + i * 0.5) * 0.06;
+      bar.scale.y = pulse;
+    });
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ─── REWARDS CANVAS (3D coin spin) ───
+(function initRewardsCanvas() {
+  const canvas = document.getElementById('rewards-canvas');
+  if (!canvas) return;
+  const w = canvas.offsetWidth || 400, h = 480;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(w, h);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, w/h, 0.1, 100);
+  camera.position.z = 5;
+
+  // Central coin
+  const coinGeo = new THREE.CylinderGeometry(1.2, 1.2, 0.12, 64);
+  const coinMat = new THREE.MeshBasicMaterial({ color: 0xF7C948, wireframe: false });
+  const coin = new THREE.Mesh(coinGeo, coinMat);
+  scene.add(coin);
+
+  // Coin ring
+  const ringGeo = new THREE.TorusGeometry(1.25, 0.04, 16, 64);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xC9A227 });
+  const coinRing = new THREE.Mesh(ringGeo, ringMat);
+  scene.add(coinRing);
+
+  // Coin face overlay (wireframe pattern)
+  const faceGeo = new THREE.CylinderGeometry(1.18, 1.18, 0.14, 8);
+  const faceMat = new THREE.MeshBasicMaterial({
+    color: 0x000000, wireframe: true, transparent: true, opacity: 0.15
+  });
+  scene.add(new THREE.Mesh(faceGeo, faceMat));
+
+  // Orbiting spheres
+  const orbs = [];
+  [0, 1, 2, 3].forEach((i) => {
+    const s = new THREE.Mesh(
+      new THREE.SphereGeometry(0.12, 16, 16),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xF7C948 : 0xC9A227 })
+    );
+    s.userData.angle = (i / 4) * Math.PI * 2;
+    s.userData.radius = 2.2;
+    s.userData.speed = 0.5 + i * 0.1;
+    orbs.push(s);
+    scene.add(s);
+  });
+
+  // Particle ring
+  const pCount = 120;
+  const pPos = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    const angle = (i / pCount) * Math.PI * 2;
+    const r = 1.9 + (Math.random() - 0.5) * 0.3;
+    pPos[i*3]   = Math.cos(angle) * r;
+    pPos[i*3+1] = (Math.random() - 0.5) * 0.4;
+    pPos[i*3+2] = Math.sin(angle) * r;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({ color: 0xF7C948, size: 0.04, transparent: true, opacity: 0.5 });
+  scene.add(new THREE.Points(pGeo, pMat));
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.01;
+    coin.rotation.y = t;
+    coinRing.rotation.y = t;
+    orbs.forEach(orb => {
+      orb.userData.angle += orb.userData.speed * 0.01;
+      orb.position.x = Math.cos(orb.userData.angle) * orb.userData.radius;
+      orb.position.z = Math.sin(orb.userData.angle) * orb.userData.radius;
+      orb.position.y = Math.sin(orb.userData.angle * 2) * 0.5;
+    });
+    pMat.opacity = 0.3 + Math.sin(t * 2) * 0.2;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ─── Resize handler for canvases ───
+window.addEventListener('resize', () => {
+  const fc = document.getElementById('feature-canvas');
+  if (fc) fc.style.width = '100%';
+});
+</script>
+</body>
+</html>

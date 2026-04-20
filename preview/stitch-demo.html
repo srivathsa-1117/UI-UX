@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>KINETIC OBSIDIAN | Analytics</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-container": "#fc0078",
+                      "primary-dim": "#00deec",
+                      "surface-container": "#19191b",
+                      "on-error-container": "#ffa8a3",
+                      "secondary-fixed": "#dac9ff",
+                      "outline": "#767576",
+                      "on-secondary": "#290067",
+                      "surface-container-lowest": "#000000",
+                      "background": "#0e0e0f",
+                      "surface-bright": "#2c2c2d",
+                      "surface": "#0e0e0f",
+                      "outline-variant": "#484849",
+                      "error-container": "#9f0519",
+                      "on-secondary-fixed-variant": "#6300e2",
+                      "error-dim": "#d7383b",
+                      "on-primary-container": "#005359",
+                      "tertiary-fixed": "#ff8eac",
+                      "inverse-on-surface": "#565556",
+                      "secondary-dim": "#874cff",
+                      "on-primary-fixed": "#003f43",
+                      "primary": "#8ff5ff",
+                      "on-surface-variant": "#adaaab",
+                      "surface-dim": "#0e0e0f",
+                      "error": "#ff716c",
+                      "primary-container": "#00eefc",
+                      "secondary": "#ac89ff",
+                      "tertiary-dim": "#e4006c",
+                      "surface-container-highest": "#262627",
+                      "on-tertiary-fixed-variant": "#760035",
+                      "on-secondary-fixed": "#41009a",
+                      "primary-fixed": "#00eefc",
+                      "secondary-fixed-dim": "#ceb9ff",
+                      "on-tertiary-container": "#000000",
+                      "surface-container-low": "#131314",
+                      "on-tertiary-fixed": "#380015",
+                      "primary-fixed-dim": "#00deec",
+                      "on-primary": "#005d63",
+                      "on-secondary-container": "#f8f1ff",
+                      "inverse-surface": "#fcf8f9",
+                      "surface-container-high": "#201f21",
+                      "on-background": "#ffffff",
+                      "on-error": "#490006",
+                      "inverse-primary": "#006a71",
+                      "on-primary-fixed-variant": "#005e64",
+                      "tertiary-fixed-dim": "#ff769e",
+                      "on-surface": "#ffffff",
+                      "tertiary": "#ff6b98",
+                      "surface-tint": "#8ff5ff",
+                      "secondary-container": "#7000ff",
+                      "on-tertiary": "#47001d",
+                      "surface-variant": "#262627"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "fontFamily": {
+                      "headline": ["Manrope"],
+                      "body": ["Inter"],
+                      "label": ["Inter"]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .glass-panel {
+            background: rgba(25, 25, 27, 0.8);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#19191b] dark:bg-[#19191b] flex flex-col py-8 px-6 z-50">
+<div class="mb-12">
+<h1 class="text-2xl font-black tracking-tighter text-[#00F0FF] uppercase font-headline">KINETIC</h1>
+<p class="text-[10px] tracking-[0.4em] text-on-surface-variant font-bold">OBSIDIAN</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-4 py-3 px-4 rounded-lg text-[#adaaab] font-medium hover:bg-[#262627] hover:text-[#00F0FF] transition-colors duration-300 group" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard_customize">dashboard_customize</span>
+<span class="text-sm font-label">Command</span>
+</a>
+<!-- Active State: Analytics -->
+<a class="flex items-center gap-4 py-3 px-4 rounded-lg text-[#00F0FF] font-bold border-r-2 border-[#00F0FF] bg-[#262627]/50 transition-colors duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-sm font-label">Analytics</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-4 rounded-lg text-[#adaaab] font-medium hover:bg-[#262627] hover:text-[#00F0FF] transition-colors duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="architecture">architecture</span>
+<span class="text-sm font-label">Architect</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-4 rounded-lg text-[#adaaab] font-medium hover:bg-[#262627] hover:text-[#00F0FF] transition-colors duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="settings_input_component">settings_input_component</span>
+<span class="text-sm font-label">Operations</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-4 rounded-lg text-[#adaaab] font-medium hover:bg-[#262627] hover:text-[#00F0FF] transition-colors duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="text-sm font-label">Archive</span>
+</a>
+</nav>
+<div class="mt-auto space-y-6">
+<button class="w-full py-3 bg-gradient-to-br from-primary to-primary-container text-on-primary-container font-black text-[10px] tracking-widest rounded-md uppercase hover:opacity-90 transition-opacity">
+                UPGRADE TERMINAL
+            </button>
+<div class="space-y-1">
+<a class="flex items-center gap-4 py-2 px-4 text-[#adaaab] hover:text-[#00F0FF] transition-colors" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="settings">settings</span>
+<span class="text-xs font-label">Settings</span>
+</a>
+<a class="flex items-center gap-4 py-2 px-4 text-[#adaaab] hover:text-[#00F0FF] transition-colors" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="help_outline">help_outline</span>
+<span class="text-xs font-label">Support</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-64 h-20 bg-[#0e0e0f]/80 dark:bg-[#0e0e0f]/80 backdrop-blur-xl flex items-center justify-between px-10 w-full z-40 shadow-2xl shadow-black/40">
+<div class="flex items-center gap-8">
+<span class="text-lg font-bold tracking-[0.2em] text-[#00F0FF] font-headline">OBSIDIAN-01</span>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm" data-icon="search">search</span>
+<input class="bg-surface-container-highest border-none rounded-full py-2 pl-10 pr-6 text-xs tracking-widest focus:ring-1 focus:ring-primary w-64 transition-all duration-500" placeholder="QUERY SYSTEM..." type="text"/>
+</div>
+</div>
+<nav class="flex items-center gap-8">
+<a class="text-sm font-medium text-[#adaaab] hover:text-[#00F0FF] transition-opacity font-body" href="#">Overview</a>
+<a class="text-sm font-medium text-[#00F0FF] border-b-2 border-[#00F0FF] pb-1 font-body" href="#">Deployments</a>
+<a class="text-sm font-medium text-[#adaaab] hover:text-[#00F0FF] transition-opacity font-body" href="#">Security</a>
+</nav>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-on-surface-variant">
+<button class="hover:text-primary transition-colors"><span class="material-symbols-outlined" data-icon="notifications">notifications</span></button>
+<button class="hover:text-primary transition-colors"><span class="material-symbols-outlined" data-icon="terminal">terminal</span></button>
+</div>
+<button class="px-5 py-2 rounded-md bg-transparent border border-outline/20 text-xs font-bold tracking-widest text-[#00F0FF] hover:bg-surface-bright transition-all">
+                DEPLOY NODE
+            </button>
+<div class="w-10 h-10 rounded-full overflow-hidden border border-primary/20 p-0.5">
+<img alt="User profile" class="w-full h-full object-cover rounded-full" data-alt="professional portrait of a high-tech system operator wearing sleek obsidian-colored tactical gear in a dimly lit server room" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA94bkg0UwGJs-VPoEjORIfxzOuLGsw71FjYoziLMal9I8Das5PacO_aK7CaoSItintybiUOc2nq1i4_S5fgvxPXa6csfYC_4UfBDnRthiYcIfyh-n5knqVe08J7Q57yT5DRgLTRANCz3Z-6LYhnpJf0V5_V1MowPzLrss-RQcgcm0ZfyOUqj3vNFxYR7K36t70NrJGXKkBXTa9UbXZoofC201aP5JdQrj9raRRjEIz4dLQ2x12B0jweAcmpurbQz4lK4gmNxSXuvk"/>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="ml-64 mt-20 p-10 min-h-[calc(100vh-5rem)]">
+<div class="max-w-[1600px] mx-auto space-y-8">
+<!-- Header Section -->
+<div class="flex justify-between items-end">
+<div>
+<h2 class="text-4xl font-extrabold tracking-tighter text-on-surface font-headline mb-2">System Telemetry</h2>
+<p class="text-on-surface-variant text-sm font-medium">Real-time throughput and infrastructure health monitoring.</p>
+</div>
+<div class="flex gap-4">
+<div class="bg-surface-container-high px-4 py-2 rounded-xl flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<span class="text-[10px] font-bold tracking-widest uppercase text-on-surface">Live Stream Active</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid: Main Chart -->
+<section class="grid grid-cols-12 gap-8">
+<div class="col-span-12 lg:col-span-8 bg-surface-container rounded-xl p-8 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-8 flex gap-6">
+<div class="flex items-center gap-2">
+<span class="w-3 h-1 bg-primary"></span>
+<span class="text-[10px] font-bold tracking-widest text-on-surface-variant">CORE CLUSTER</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-1 bg-secondary"></span>
+<span class="text-[10px] font-bold tracking-widest text-on-surface-variant">EDGE NODES</span>
+</div>
+</div>
+<div class="mb-8">
+<h3 class="text-lg font-bold font-headline">Infrastructure Load</h3>
+<p class="text-xs text-on-surface-variant">Aggregate compute pressure across distributed shards</p>
+</div>
+<!-- SVG Chart Simulation -->
+<div class="h-80 w-full relative">
+<svg class="w-full h-full" viewbox="0 0 1000 300">
+<!-- Grid Lines -->
+<line stroke="#484849" stroke-dasharray="4" stroke-width="0.5" x1="0" x2="1000" y1="50" y2="50"></line>
+<line stroke="#484849" stroke-dasharray="4" stroke-width="0.5" x1="0" x2="1000" y1="150" y2="150"></line>
+<line stroke="#484849" stroke-dasharray="4" stroke-width="0.5" x1="0" x2="1000" y1="250" y2="250"></line>
+<!-- Area Fills -->
+<path d="M0,300 L0,220 C100,180 200,240 300,160 C400,80 500,200 600,120 C700,40 800,100 900,60 L1000,40 L1000,300 Z" fill="url(#gradCyan)" fill-opacity="0.1"></path>
+<path d="M0,300 L0,250 C150,230 300,260 450,200 C600,140 750,180 900,150 L1000,140 L1000,300 Z" fill="url(#gradPurple)" fill-opacity="0.1"></path>
+<!-- Lines -->
+<path d="M0,220 C100,180 200,240 300,160 C400,80 500,200 600,120 C700,40 800,100 900,60 L1000,40" fill="none" stroke="#8ff5ff" stroke-linecap="round" stroke-width="3"></path>
+<path d="M0,250 C150,230 300,260 450,200 C600,140 750,180 900,150 L1000,140" fill="none" stroke="#ac89ff" stroke-linecap="round" stroke-width="3"></path>
+<defs>
+<lineargradient id="gradCyan" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#8ff5ff"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</lineargradient>
+<lineargradient id="gradPurple" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ac89ff"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+<!-- Metric Grid -->
+<div class="col-span-12 lg:col-span-4 grid grid-cols-2 gap-4">
+<!-- Metric 1 -->
+<div class="bg-surface-container-high rounded-xl p-5 flex flex-col justify-between">
+<div>
+<p class="text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-1">Latency</p>
+<h4 class="text-2xl font-bold font-headline">14<span class="text-sm text-primary ml-1">ms</span></h4>
+</div>
+<div class="h-10 w-full mt-4">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<path d="M0,30 Q10,10 20,25 T40,15 T60,28 T80,10 T100,20" fill="none" stroke="#8ff5ff" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="bg-surface-container-high rounded-xl p-5 flex flex-col justify-between">
+<div>
+<p class="text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-1">Error Rate</p>
+<h4 class="text-2xl font-bold font-headline">0.02<span class="text-sm text-error ml-1">%</span></h4>
+</div>
+<div class="h-10 w-full mt-4">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<path d="M0,35 L20,32 L40,36 L60,34 L80,33 L100,35" fill="none" stroke="#ff716c" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="bg-surface-container-high rounded-xl p-5 flex flex-col justify-between">
+<div>
+<p class="text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-1">Requests</p>
+<h4 class="text-2xl font-bold font-headline">4.2<span class="text-sm text-secondary ml-1">M/s</span></h4>
+</div>
+<div class="h-10 w-full mt-4">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<path d="M0,38 L10,35 L20,30 L30,20 L40,15 L50,12 L60,10 L70,8 L80,5 L100,2" fill="none" stroke="#ac89ff" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="bg-surface-container-high rounded-xl p-5 flex flex-col justify-between">
+<div>
+<p class="text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-1">CPU Usage</p>
+<h4 class="text-2xl font-bold font-headline">68<span class="text-sm text-primary-container ml-1">%</span></h4>
+</div>
+<div class="h-10 w-full mt-4">
+<svg class="w-full h-full" viewbox="0 0 100 40">
+<path d="M0,20 L20,25 L40,15 L60,18 L80,22 L100,12" fill="none" stroke="#00eefc" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- Node Performance Table -->
+<section class="bg-surface-container rounded-xl p-8">
+<div class="flex justify-between items-center mb-10">
+<h3 class="text-xl font-bold font-headline">Node Performance</h3>
+<div class="flex gap-2">
+<button class="p-2 rounded-lg bg-surface-container-highest text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="filter_list">filter_list</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container-highest text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="download">download</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto no-scrollbar">
+<table class="w-full text-left">
+<thead>
+<tr class="border-b border-outline-variant/10">
+<th class="pb-5 text-[10px] font-bold tracking-widest text-on-surface-variant uppercase">Node ID</th>
+<th class="pb-5 text-[10px] font-bold tracking-widest text-on-surface-variant uppercase">Region</th>
+<th class="pb-5 text-[10px] font-bold tracking-widest text-on-surface-variant uppercase">Status</th>
+<th class="pb-5 text-[10px] font-bold tracking-widest text-on-surface-variant uppercase">Throughput</th>
+<th class="pb-5 text-[10px] font-bold tracking-widest text-on-surface-variant uppercase text-right">Uptime</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/5">
+<!-- Row 1 -->
+<tr class="group hover:bg-surface-container-highest/30 transition-colors">
+<td class="py-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="memory">memory</span>
+</div>
+<span class="text-sm font-bold tracking-tight">NODE-ALPHA-01</span>
+</div>
+</td>
+<td class="py-6">
+<span class="text-xs text-on-surface-variant">US-EAST-1</span>
+</td>
+<td class="py-6">
+<span class="px-2 py-1 rounded bg-primary/10 text-[9px] font-black tracking-widest text-primary uppercase">Optimal</span>
+</td>
+<td class="py-6">
+<div class="w-32 h-1.5 bg-outline-variant/20 rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 82%"></div>
+</div>
+</td>
+<td class="py-6 text-right">
+<span class="text-xs font-mono text-on-surface-variant">99.99%</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="group hover:bg-surface-container-highest/30 transition-colors">
+<td class="py-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-secondary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="memory">memory</span>
+</div>
+<span class="text-sm font-bold tracking-tight">NODE-SIGMA-04</span>
+</div>
+</td>
+<td class="py-6">
+<span class="text-xs text-on-surface-variant">EU-WEST-2</span>
+</td>
+<td class="py-6">
+<span class="px-2 py-1 rounded bg-primary/10 text-[9px] font-black tracking-widest text-primary uppercase">Optimal</span>
+</td>
+<td class="py-6">
+<div class="w-32 h-1.5 bg-outline-variant/20 rounded-full overflow-hidden">
+<div class="h-full bg-secondary" style="width: 45%"></div>
+</div>
+</td>
+<td class="py-6 text-right">
+<span class="text-xs font-mono text-on-surface-variant">99.97%</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="group hover:bg-surface-container-highest/30 transition-colors">
+<td class="py-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-error/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-error text-sm" data-icon="memory">memory</span>
+</div>
+<span class="text-sm font-bold tracking-tight">NODE-OMEGA-12</span>
+</div>
+</td>
+<td class="py-6">
+<span class="text-xs text-on-surface-variant">AP-SOUTH-1</span>
+</td>
+<td class="py-6">
+<span class="px-2 py-1 rounded bg-error/10 text-[9px] font-black tracking-widest text-error uppercase">Throttled</span>
+</td>
+<td class="py-6">
+<div class="w-32 h-1.5 bg-outline-variant/20 rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 98%"></div>
+</div>
+</td>
+<td class="py-6 text-right">
+<span class="text-xs font-mono text-on-surface-variant">98.42%</span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="group hover:bg-surface-container-highest/30 transition-colors">
+<td class="py-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary-container/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container text-sm" data-icon="memory">memory</span>
+</div>
+<span class="text-sm font-bold tracking-tight">NODE-DELTA-09</span>
+</div>
+</td>
+<td class="py-6">
+<span class="text-xs text-on-surface-variant">SA-EAST-1</span>
+</td>
+<td class="py-6">
+<span class="px-2 py-1 rounded bg-primary/10 text-[9px] font-black tracking-widest text-primary uppercase">Optimal</span>
+</td>
+<td class="py-6">
+<div class="w-32 h-1.5 bg-outline-variant/20 rounded-full overflow-hidden">
+<div class="h-full bg-primary-container" style="width: 12%"></div>
+</div>
+</td>
+<td class="py-6 text-right">
+<span class="text-xs font-mono text-on-surface-variant">100.00%</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<!-- Floating Action Element -->
+<div class="fixed bottom-10 right-10">
+<button class="group relative flex items-center justify-center w-16 h-16 rounded-full bg-primary-container text-on-primary-container shadow-2xl shadow-primary/20 hover:scale-105 transition-all">
+<span class="material-symbols-outlined text-2xl" data-icon="add_chart" style="font-variation-settings: 'FILL' 1;">add_chart</span>
+<span class="absolute right-full mr-4 px-4 py-2 bg-surface-container-highest text-xs font-black tracking-widest uppercase rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Create Report</span>
+</button>
+</div>
+</body></html>

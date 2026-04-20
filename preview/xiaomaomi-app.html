@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小猫咪 — 智能萌宠助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   小猫咪 v3 — PREMIUM DARK EDITION
+   Style: Cinematic Dark + Warm Amber Glow + Glassmorphism
+   Base: Cinema Mobile dark system × luxury warm pet identity
+   Fonts: Fredoka 700 (display) + Plus Jakarta Sans (body)
+============================================================ */
+
+:root {
+  /* Backgrounds */
+  --bg-deep:    #0D0804;
+  --bg-base:    #140E07;
+  --bg-raised:  #1C160D;
+  --bg-hover:   #241D12;
+
+  /* Surfaces — glassmorphic */
+  --surf-1:     rgba(255,200,130,.04);
+  --surf-2:     rgba(255,200,130,.07);
+  --surf-3:     rgba(255,200,130,.11);
+
+  /* Brand orange */
+  --or-600:     #E8580A;
+  --or-500:     #F97316;
+  --or-400:     #FB923C;
+  --or-300:     #FCA876;
+  --or-200:     #FDD5B0;
+  --or-glow:    rgba(249,115,22,.18);
+  --or-glow-lg: rgba(249,115,22,.10);
+
+  /* Gold accent */
+  --gold:       #F5A623;
+  --gold-lt:    rgba(245,166,35,.15);
+
+  /* Text */
+  --fg-100:     #FDF4E7;
+  --fg-200:     #E8D5B7;
+  --fg-400:     #A8916C;
+  --fg-600:     #6B5840;
+
+  /* State colors */
+  --green:      #22C55E;
+  --green-dim:  rgba(34,197,94,.12);
+  --red:        #EF4444;
+  --red-dim:    rgba(239,68,68,.12);
+  --blue:       #60A5FA;
+  --blue-dim:   rgba(96,165,250,.12);
+
+  /* Borders */
+  --border-1:   rgba(255,200,130,.08);
+  --border-2:   rgba(255,200,130,.13);
+  --border-3:   rgba(255,200,130,.20);
+
+  /* Typography */
+  --font-d: 'Fredoka', sans-serif;
+  --font-b: 'Plus Jakarta Sans', sans-serif;
+
+  /* Radii */
+  --r-xs: 8px; --r-sm: 12px; --r-md: 16px;
+  --r-lg: 20px; --r-xl: 24px; --r-2xl: 32px;
+  --r-full: 9999px;
+
+  /* Shadows — 3 depth levels */
+  --sh-near:    0 1px 3px rgba(0,0,0,.4);
+  --sh-mid:     0 4px 16px rgba(0,0,0,.5), 0 1px 4px rgba(0,0,0,.3);
+  --sh-far:     0 12px 40px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.4);
+  --sh-glow-or: 0 0 24px var(--or-glow), 0 8px 32px rgba(0,0,0,.5);
+  --sh-glow-go: 0 0 20px rgba(245,166,35,.2), 0 6px 20px rgba(0,0,0,.4);
+
+  /* Ease */
+  --ease: cubic-bezier(.16,1,.3,1);
+  --ease-in: cubic-bezier(.7,0,.84,0);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-b);
+  background: var(--bg-base);
+  color: var(--fg-100);
+  min-height: 100vh;
+  padding-bottom: 80px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--font-b); border: none; background: none; color: inherit; }
+svg { display: block; }
+
+/* ── AMBIENT BACKGROUND BLOBS ── */
+.ambient {
+  position: fixed; inset: 0; pointer-events: none;
+  overflow: hidden; z-index: 0;
+}
+.blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px);
+  animation: drift 12s ease-in-out infinite alternate;
+}
+.blob-1 {
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(249,115,22,.14) 0%, transparent 70%);
+  top: -80px; right: -60px;
+  animation-delay: 0s;
+}
+.blob-2 {
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(245,166,35,.10) 0%, transparent 70%);
+  top: 40%; left: -80px;
+  animation-delay: -4s;
+}
+.blob-3 {
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(249,115,22,.08) 0%, transparent 70%);
+  bottom: 15%; right: 10%;
+  animation-delay: -8s;
+}
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(20px,30px) scale(1.05); }
+}
+
+/* ── SCREENS ── */
+.screen { display: none; position: relative; z-index: 1; }
+.screen.active { display: block; }
+
+/* ── GLASSMORPHIC TOP BAR ── */
+.top-bar {
+  position: sticky; top: 0; z-index: 100;
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(13,8,4,.75);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border-1);
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--or-600) 0%, var(--or-400) 100%);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--sh-glow-or);
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 22px; height: 22px; fill: #fff; }
+.logo-name {
+  font: 700 1.25rem var(--font-d);
+  background: linear-gradient(135deg, var(--or-300) 0%, var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.page-title {
+  font: 700 1.15rem var(--font-d);
+  background: linear-gradient(90deg, var(--fg-100) 0%, var(--fg-200) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hdr-btns { display: flex; gap: 8px; }
+.hdr-btn {
+  width: 38px; height: 38px;
+  background: var(--surf-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 200ms var(--ease);
+  position: relative;
+}
+.hdr-btn:hover { background: var(--surf-2); border-color: var(--border-3); }
+.hdr-btn svg { width: 18px; height: 18px; stroke: var(--fg-200); fill: none; stroke-width: 1.8; }
+.notif-pip {
+  position: absolute; top: 7px; right: 7px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--or-500);
+  border: 1.5px solid var(--bg-base);
+  box-shadow: 0 0 6px var(--or-glow);
+}
+
+/* ── GLASSMORPHIC BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  height: 72px;
+  background: rgba(13,8,4,.80);
+  backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+  border-top: 1px solid var(--border-1);
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 0 16px;
+}
+.nav-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--fg-600);
+  font: 600 .65rem var(--font-b);
+  letter-spacing: .02em;
+  padding: 6px 18px;
+  border-radius: var(--r-md);
+  transition: all 200ms var(--ease);
+  cursor: pointer;
+}
+.nav-tab svg { width: 20px; height: 20px; fill: currentColor; transition: all 200ms; }
+.nav-tab:hover { color: var(--or-400); }
+.nav-tab.on {
+  color: var(--or-400);
+}
+.nav-tab.on svg {
+  filter: drop-shadow(0 0 6px var(--or-glow));
+}
+.nav-pip {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--or-500);
+  margin-top: 1px;
+  display: none;
+  box-shadow: 0 0 6px var(--or-glow);
+}
+.nav-tab.on .nav-pip { display: block; }
+
+/* ── COMMON ── */
+.section-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 20px 10px;
+}
+.section-title {
+  font: 700 1.0rem var(--font-d);
+  color: var(--fg-200);
+  letter-spacing: .01em;
+}
+.section-action {
+  font: 600 .75rem var(--font-b);
+  color: var(--or-400);
+  letter-spacing: .02em;
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: var(--r-full);
+  font: 700 .7rem var(--font-b); letter-spacing: .02em;
+}
+.chip-green { background: var(--green-dim); color: var(--green); }
+.chip-or    { background: var(--or-glow);  color: var(--or-400); }
+.chip-blue  { background: var(--blue-dim); color: var(--blue);   }
+.chip-gold  { background: var(--gold-lt);  color: var(--gold);   }
+.chip-red   { background: var(--red-dim);  color: var(--red);    }
+.chip-muted { background: var(--surf-2);   color: var(--fg-400); }
+
+/* Glass card base */
+.gcard {
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-mid);
+  transition: all 220ms var(--ease);
+}
+.gcard:hover {
+  background: var(--surf-2);
+  border-color: var(--border-2);
+  box-shadow: var(--sh-far);
+  transform: translateY(-2px);
+}
+
+/* ── FAB ── */
+.fab {
+  position: fixed; bottom: 88px; right: 20px; z-index: 50;
+  width: 50px; height: 50px;
+  background: linear-gradient(135deg, var(--or-600), var(--or-400));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--sh-glow-or);
+  transition: all 200ms var(--ease);
+}
+.fab:hover { transform: scale(1.08); }
+.fab svg { width: 24px; height: 24px; fill: #fff; }
+
+/* ── SCROLL ANIMATIONS ── */
+.fade-up {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* ═══════════════════════════════════════════════
+   SCREEN 1 — HOME
+═══════════════════════════════════════════════ */
+
+/* Hero section */
+.home-hero {
+  padding: 20px 20px 0;
+}
+.hero-card {
+  position: relative;
+  background: linear-gradient(145deg, rgba(233,88,10,.18) 0%, rgba(245,166,35,.08) 100%);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-2xl);
+  padding: 22px 20px 20px;
+  overflow: hidden;
+  box-shadow: var(--sh-far), inset 0 1px 0 rgba(255,200,130,.10);
+}
+.hero-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,200,130,.25), transparent);
+}
+.hero-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.hero-info {}
+.hero-greeting {
+  font: 500 .8rem var(--font-b);
+  color: var(--fg-400);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.hero-name {
+  font: 700 2.4rem var(--font-d);
+  line-height: 1;
+  background: linear-gradient(135deg, var(--fg-100) 0%, var(--or-300) 60%, var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+.hero-breed {
+  font: 400 .82rem var(--font-b);
+  color: var(--fg-400);
+}
+/* Cat SVG avatar */
+.cat-avatar {
+  width: 90px; height: 90px;
+  border-radius: var(--r-xl);
+  background: linear-gradient(145deg, rgba(249,115,22,.20) 0%, rgba(245,166,35,.10) 100%);
+  border: 1px solid var(--border-3);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--sh-glow-or);
+  flex-shrink: 0;
+  position: relative; overflow: hidden;
+}
+.cat-avatar::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,200,130,.3), transparent);
+}
+.cat-avatar svg { width: 56px; height: 56px; }
+
+/* Bento stats */
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hs-cell {
+  background: rgba(0,0,0,.20);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
+  padding: 10px 10px 10px;
+  text-align: center;
+}
+.hs-num {
+  font: 700 1.35rem var(--font-d);
+  color: var(--or-400);
+  line-height: 1;
+}
+.hs-num.good { color: var(--green); text-shadow: 0 0 12px rgba(34,197,94,.3); }
+.hs-lbl {
+  font: 500 .65rem var(--font-b);
+  color: var(--fg-600);
+  margin-top: 3px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.hs-bar {
+  height: 3px; border-radius: 2px;
+  background: var(--border-1); margin-top: 6px; overflow: hidden;
+}
+.hs-fill { height: 100%; border-radius: 2px; }
+
+/* Quick actions — asymmetric editorial grid */
+.qa-grid {
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  gap: 10px;
+}
+.qa-card {
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  padding: 16px 16px 14px;
+  display: flex; flex-direction: column;
+  box-shadow: var(--sh-near);
+  transition: all 220ms var(--ease);
+  cursor: pointer; position: relative; overflow: hidden;
+}
+.qa-card::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(135deg, transparent 60%, rgba(255,200,130,.04));
+  opacity: 0; transition: opacity 200ms;
+}
+.qa-card:hover { background: var(--surf-2); border-color: var(--border-2); transform: translateY(-3px); box-shadow: var(--sh-mid); }
+.qa-card:hover::before { opacity: 1; }
+/* Span full width on featured */
+.qa-card.wide { grid-column: span 2; flex-direction: row; align-items: center; gap: 14px; }
+.qa-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+.qa-card.wide .qa-icon { margin-bottom: 0; }
+.qa-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; }
+.qa-icon-or  { background: linear-gradient(135deg, var(--or-600), var(--or-400)); box-shadow: 0 4px 12px var(--or-glow); }
+.qa-icon-bl  { background: linear-gradient(135deg, #2563EB, #60A5FA); box-shadow: 0 4px 12px rgba(96,165,250,.2); }
+.qa-icon-gn  { background: linear-gradient(135deg, #16A34A, #4ADE80); box-shadow: 0 4px 12px rgba(34,197,94,.2); }
+.qa-icon-gl  { background: linear-gradient(135deg, #D97706, #F5A623); box-shadow: 0 4px 12px rgba(245,166,35,.2); }
+.qa-icon-pu  { background: linear-gradient(135deg, #7C3AED, #A78BFA); box-shadow: 0 4px 12px rgba(167,139,250,.2); }
+.qa-icon-pk  { background: linear-gradient(135deg, #DB2777, #F9A8D4); box-shadow: 0 4px 12px rgba(249,168,212,.2); }
+.qa-label {
+  font: 700 .88rem var(--font-b);
+  color: var(--fg-200);
+  margin-bottom: 2px;
+}
+.qa-sub {
+  font: 400 .72rem var(--font-b);
+  color: var(--fg-600);
+  line-height: 1.4;
+}
+.qa-card.wide .qa-text { flex: 1; }
+
+/* Schedule card */
+.sched-card {
+  margin: 0 20px;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--sh-mid);
+}
+.sched-head {
+  padding: 14px 18px;
+  background: linear-gradient(90deg, rgba(249,115,22,.12) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border-1);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sched-head-l { font: 700 .9rem var(--font-d); color: var(--fg-200); }
+.sched-head-r { font: 600 .72rem var(--font-b); color: var(--fg-600); }
+.sched-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-1);
+  transition: background 150ms;
+}
+.sched-row:last-child { border-bottom: none; }
+.sched-row:hover { background: var(--surf-1); }
+.sched-time { font: 600 .72rem var(--font-b); color: var(--fg-600); min-width: 40px; }
+.sched-line {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+}
+.sched-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.sd-done  { background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,.4); }
+.sd-pend  { background: transparent; border: 2px dashed var(--or-500); }
+.sd-miss  { background: var(--red); box-shadow: 0 0 8px rgba(239,68,68,.4); }
+.sched-body { flex: 1; }
+.sched-body strong { font: 600 .88rem var(--font-b); color: var(--fg-200); display: block; }
+.sched-body span   { font: 400 .72rem var(--font-b); color: var(--fg-600); }
+
+/* Health ring card */
+.health-card {
+  margin: 0 20px;
+  background: linear-gradient(135deg, rgba(34,197,94,.08) 0%, var(--surf-1) 100%);
+  border: 1px solid rgba(34,197,94,.15);
+  border-radius: var(--r-xl);
+  padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: var(--sh-mid);
+}
+.health-ring {
+  width: 60px; height: 60px; flex-shrink: 0; position: relative;
+}
+.health-ring svg { width: 60px; height: 60px; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--border-2); stroke-width: 5; }
+.ring-fill {
+  fill: none; stroke: var(--green); stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 163; stroke-dashoffset: 13; /* 92% */
+  filter: drop-shadow(0 0 6px rgba(34,197,94,.5));
+}
+.ring-center {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 .9rem var(--font-d); color: var(--green);
+}
+.health-text { flex: 1; }
+.health-text strong { font: 700 .92rem var(--font-b); color: var(--fg-100); display: block; margin-bottom: 3px; }
+.health-text p { font: 400 .75rem var(--font-b); color: var(--fg-400); line-height: 1.5; }
+.health-btn {
+  font: 700 .78rem var(--font-b);
+  color: var(--green);
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════
+   SCREEN 2 — DIARY
+═══════════════════════════════════════════════ */
+
+/* Diary hero banner */
+.diary-banner {
+  margin: 16px 20px;
+  background: linear-gradient(135deg, rgba(233,88,10,.22) 0%, rgba(245,166,35,.12) 100%);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-2xl);
+  padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+  overflow: hidden; position: relative;
+  box-shadow: var(--sh-glow-or);
+}
+.diary-banner::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,200,130,.3), transparent);
+}
+.diary-banner-text { flex: 1; }
+.diary-banner-eyebrow {
+  font: 600 .68rem var(--font-b);
+  color: var(--or-400); letter-spacing: .08em;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.diary-banner-title {
+  font: 700 1.4rem var(--font-d);
+  background: linear-gradient(135deg, var(--fg-100), var(--or-300));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1.2; margin-bottom: 4px;
+}
+.diary-banner-sub { font: 400 .78rem var(--font-b); color: var(--fg-400); }
+.diary-banner-stats {
+  display: flex; gap: 14px;
+}
+.dbs { text-align: center; }
+.dbs-num { font: 700 1.2rem var(--font-d); color: var(--or-400); line-height: 1; }
+.dbs-lbl { font: 500 .65rem var(--font-b); color: var(--fg-600); margin-top: 2px; }
+
+/* Calendar strip */
+.cal-strip {
+  padding: 0 20px 4px;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.cal-strip::-webkit-scrollbar { display: none; }
+.cal-day {
+  min-width: 44px; height: 64px;
+  flex-shrink: 0;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer;
+  transition: all 180ms var(--ease);
+}
+.cal-day:hover { background: var(--surf-2); border-color: var(--border-2); }
+.cal-day.on {
+  background: linear-gradient(135deg, var(--or-600), var(--or-400));
+  border-color: var(--or-400);
+  box-shadow: var(--sh-glow-or);
+}
+.cal-wd { font: 600 .6rem var(--font-b); color: var(--fg-600); text-transform: uppercase; letter-spacing: .04em; }
+.cal-day.on .cal-wd { color: rgba(255,255,255,.8); }
+.cal-dd { font: 700 1.0rem var(--font-d); color: var(--fg-200); }
+.cal-day.on .cal-dd { color: #fff; }
+.cal-dot-row { display: flex; gap: 3px; }
+.cal-dot { width: 4px; height: 4px; border-radius: 50%; }
+.cal-day.on .cal-dot { background: rgba(255,255,255,.7); }
+
+/* Diary entry cards */
+.dentry {
+  margin: 0 20px 12px;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--sh-mid);
+  transition: all 220ms var(--ease);
+}
+.dentry:hover { background: var(--surf-2); border-color: var(--border-2); transform: translateY(-2px); }
+.dentry-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-1);
+  display: flex; align-items: center; gap: 10px;
+}
+.dentry-time {
+  font: 700 .7rem var(--font-b);
+  background: var(--or-glow);
+  color: var(--or-400);
+  padding: 3px 10px; border-radius: var(--r-full);
+  letter-spacing: .02em;
+}
+.dentry-type {
+  font: 700 .82rem var(--font-b);
+  color: var(--fg-200);
+}
+.dentry-body { padding: 12px 16px; }
+.dentry-body p { font: 400 .85rem var(--font-b); color: var(--fg-400); line-height: 1.6; }
+.dentry-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.dentry-photos {
+  display: flex; gap: 6px; padding: 0 16px 14px;
+}
+.dphoto {
+  flex: 1; height: 72px;
+  background: var(--surf-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.dphoto svg { width: 24px; height: 24px; stroke: var(--fg-600); fill: none; stroke-width: 1.5; }
+
+/* ═══════════════════════════════════════════════
+   SCREEN 3 — DISCOVER
+═══════════════════════════════════════════════ */
+
+/* Search bar */
+.search-wrap {
+  padding: 12px 20px 14px;
+}
+.search-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surf-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  padding: 0 14px;
+  height: 46px;
+  box-shadow: var(--sh-near);
+  transition: border-color 200ms;
+}
+.search-box:focus-within { border-color: var(--or-400); box-shadow: 0 0 0 3px var(--or-glow-lg); }
+.search-box svg { width: 18px; height: 18px; stroke: var(--fg-600); fill: none; stroke-width: 1.8; flex-shrink: 0; }
+.search-box input {
+  flex: 1; background: none; border: none; outline: none;
+  font: 400 .9rem var(--font-b); color: var(--fg-200);
+}
+.search-box input::placeholder { color: var(--fg-600); }
+
+/* Topic pills */
+.pill-strip {
+  padding: 0 20px 16px;
+  display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
+}
+.pill-strip::-webkit-scrollbar { display: none; }
+.pill {
+  flex-shrink: 0;
+  padding: 7px 16px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-2);
+  background: var(--surf-1);
+  font: 600 .78rem var(--font-b);
+  color: var(--fg-400);
+  cursor: pointer;
+  transition: all 180ms var(--ease);
+  white-space: nowrap;
+}
+.pill:hover { border-color: var(--or-400); color: var(--or-400); }
+.pill.on {
+  background: linear-gradient(135deg, var(--or-600), var(--or-400));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--sh-glow-or);
+}
+
+/* Article card */
+.art-card {
+  margin: 0 20px 12px;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--sh-mid);
+  cursor: pointer;
+  transition: all 220ms var(--ease);
+}
+.art-card:hover { transform: translateY(-3px); box-shadow: var(--sh-far); border-color: var(--border-2); }
+.art-cover {
+  height: 130px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.art-cover svg { width: 48px; height: 48px; stroke: rgba(255,255,255,.6); fill: none; stroke-width: 1.5; }
+.art-cover::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(transparent, rgba(13,8,4,.5));
+}
+.art-body { padding: 12px 16px 14px; }
+.art-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.art-min { font: 400 .72rem var(--font-b); color: var(--fg-600); }
+.art-title { font: 700 1.0rem var(--font-d); color: var(--fg-100); line-height: 1.35; margin-bottom: 5px; }
+.art-excerpt { font: 400 .78rem var(--font-b); color: var(--fg-400); line-height: 1.55; }
+.art-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.art-author { display: flex; align-items: center; gap: 6px; }
+.art-avi {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--surf-3);
+  display: flex; align-items: center; justify-content: center;
+}
+.art-avi svg { width: 13px; height: 13px; stroke: var(--fg-400); fill: none; stroke-width: 2; }
+.art-aname { font: 600 .72rem var(--font-b); color: var(--fg-600); }
+.art-likes { display: flex; align-items: center; gap: 4px; font: 600 .72rem var(--font-b); color: var(--fg-600); }
+.art-likes svg { width: 14px; height: 14px; fill: var(--red); }
+
+/* Product scroll */
+.prod-scroll {
+  padding: 0 20px 4px;
+  display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+}
+.prod-scroll::-webkit-scrollbar { display: none; }
+.prod-card {
+  min-width: 130px; flex-shrink: 0;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  padding: 12px;
+  box-shadow: var(--sh-near);
+  cursor: pointer;
+  transition: all 200ms var(--ease);
+}
+.prod-card:hover { background: var(--surf-2); transform: translateY(-3px); box-shadow: var(--sh-mid); }
+.prod-img {
+  height: 72px; border-radius: var(--r-sm);
+  background: var(--surf-2);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 8px;
+}
+.prod-img svg { width: 32px; height: 32px; stroke: var(--fg-400); fill: none; stroke-width: 1.5; }
+.prod-name { font: 600 .78rem var(--font-b); color: var(--fg-200); line-height: 1.35; margin-bottom: 4px; }
+.prod-price { font: 700 .9rem var(--font-d); color: var(--or-400); }
+
+/* ═══════════════════════════════════════════════
+   SCREEN 4 — PROFILE
+═══════════════════════════════════════════════ */
+
+/* Profile hero */
+.profile-card {
+  margin: 16px 20px;
+  background: linear-gradient(145deg, rgba(233,88,10,.14) 0%, var(--surf-1) 100%);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-2xl);
+  padding: 20px;
+  box-shadow: var(--sh-far);
+  position: relative; overflow: hidden;
+}
+.profile-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,200,130,.25), transparent);
+}
+.profile-user { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.user-avi {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--or-600), var(--or-400));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--sh-glow-or); flex-shrink: 0;
+}
+.user-avi svg { width: 32px; height: 32px; stroke: #fff; fill: none; stroke-width: 1.8; }
+.user-name { font: 700 1.15rem var(--font-d); color: var(--fg-100); margin-bottom: 3px; }
+.user-level {
+  font: 600 .72rem var(--font-b);
+  color: var(--or-400);
+  display: flex; align-items: center; gap: 6px;
+}
+.xp-bar { height: 4px; border-radius: 2px; background: var(--border-1); margin-top: 5px; overflow: hidden; }
+.xp-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--or-600), var(--gold)); width: 68%; }
+.xp-cap { font: 400 .65rem var(--font-b); color: var(--fg-600); margin-top: 3px; }
+
+/* Profile stats row */
+.prof-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border-1);
+  padding-top: 14px;
+}
+.ps { text-align: center; border-right: 1px solid var(--border-1); }
+.ps:last-child { border-right: none; }
+.ps-num { font: 700 1.1rem var(--font-d); color: var(--or-400); }
+.ps-lbl { font: 500 .62rem var(--font-b); color: var(--fg-600); margin-top: 2px; text-transform: uppercase; letter-spacing: .03em; }
+
+/* My cats horizontal */
+.cats-scroll {
+  padding: 0 20px 4px;
+  display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+}
+.cats-scroll::-webkit-scrollbar { display: none; }
+.cat-chip {
+  min-width: 110px; flex-shrink: 0;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 200ms var(--ease);
+}
+.cat-chip.on { background: var(--or-glow); border-color: var(--or-400); }
+.cat-chip:hover { transform: translateY(-3px); }
+.cat-chip-avi {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(249,115,22,.25), rgba(245,166,35,.15));
+  border: 1px solid var(--border-2);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 8px;
+}
+.cat-chip-avi svg { width: 26px; height: 26px; stroke: var(--or-300); fill: none; stroke-width: 1.8; }
+.cat-chip-name { font: 700 .82rem var(--font-b); color: var(--fg-200); }
+.cat-chip-breed { font: 400 .68rem var(--font-b); color: var(--fg-600); margin-top: 1px; }
+.add-cat-chip {
+  min-width: 80px; flex-shrink: 0;
+  border: 1px dashed var(--border-3);
+  border-radius: var(--r-lg);
+  padding: 12px 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer;
+  transition: border-color 200ms;
+}
+.add-cat-chip:hover { border-color: var(--or-400); }
+.add-cat-circle {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--or-glow);
+  display: flex; align-items: center; justify-content: center;
+}
+.add-cat-circle svg { width: 20px; height: 20px; stroke: var(--or-400); fill: none; stroke-width: 2; }
+.add-cat-lbl { font: 700 .72rem var(--font-b); color: var(--or-400); }
+
+/* Achievements */
+.achv-strip {
+  padding: 0 20px 4px;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+}
+.achv-strip::-webkit-scrollbar { display: none; }
+.achv {
+  min-width: 88px; flex-shrink: 0;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  padding: 12px 8px;
+  text-align: center;
+  transition: all 200ms var(--ease);
+}
+.achv.won {
+  background: var(--gold-lt);
+  border-color: rgba(245,166,35,.3);
+  box-shadow: var(--sh-glow-go);
+}
+.achv-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 7px;
+}
+.achv-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; }
+.achv.won .achv-icon svg { stroke: var(--gold); }
+.achv-icon-won { background: linear-gradient(135deg, #92400E, var(--gold)); }
+.achv-icon-locked { background: var(--surf-2); }
+.achv-icon-locked svg { stroke: var(--fg-600); }
+.achv-lbl { font: 700 .68rem var(--font-b); color: var(--fg-400); }
+.achv.won .achv-lbl { color: var(--gold); }
+
+/* Menu sections */
+.menu-block {
+  margin: 0 20px 12px;
+  background: var(--surf-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--sh-near);
+}
+.menu-section-lbl {
+  padding: 9px 16px 5px;
+  font: 700 .62rem var(--font-b);
+  text-transform: uppercase; letter-spacing: .08em;
+  color: var(--fg-600);
+}
+.menu-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px;
+  border-top: 1px solid var(--border-1);
+  cursor: pointer;
+  transition: background 150ms;
+}
+.menu-row:first-of-type { border-top: none; }
+.menu-row:hover { background: var(--surf-2); }
+.mi {
+  width: 34px; height: 34px;
+  border-radius: var(--r-xs);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.mi svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 1.8; }
+.mi-or  { background: linear-gradient(135deg, var(--or-600), var(--or-400)); }
+.mi-bl  { background: linear-gradient(135deg, #1D4ED8, #60A5FA); }
+.mi-gn  { background: linear-gradient(135deg, #15803D, #4ADE80); }
+.mi-pu  { background: linear-gradient(135deg, #6D28D9, #A78BFA); }
+.mi-gl  { background: linear-gradient(135deg, #B45309, var(--gold)); }
+.mi-rd  { background: linear-gradient(135deg, #B91C1C, #FCA5A5); }
+.mi-gr  { background: linear-gradient(135deg, #374151, #9CA3AF); }
+.menu-lbl { flex: 1; font: 600 .88rem var(--font-b); color: var(--fg-200); }
+.menu-val { font: 500 .75rem var(--font-b); color: var(--fg-600); }
+.menu-arr svg { width: 14px; height: 14px; stroke: var(--fg-600); fill: none; stroke-width: 2.5; }
+
+/* Danger zone */
+.logout-btn {
+  margin: 0 20px;
+  width: calc(100% - 40px);
+  padding: 13px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(239,68,68,.25);
+  background: rgba(239,68,68,.06);
+  font: 700 .88rem var(--font-b);
+  color: var(--red);
+  text-align: center;
+  transition: all 200ms;
+  cursor: pointer;
+  display: block;
+}
+.logout-btn:hover { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.4); }
+
+/* Spacers */
+.sp-8  { height: 8px; }
+.sp-12 { height: 12px; }
+.sp-20 { height: 20px; }
+
+/* ── RESPONSIVE ── */
+@media (min-width: 480px) {
+  body { max-width: 420px; margin: 0 auto; }
+  .bottom-nav { max-width: 420px; left: 50%; transform: translateX(-50%); }
+  .fab { right: calc(50% - 190px); }
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient blobs -->
+<div class="ambient" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 1 — HOME (首页)
+═══════════════════════════════════════════════════ -->
+<div id="s-home" class="screen active">
+
+  <header class="top-bar">
+    <div class="logo">
+      <div class="logo-mark">
+        <!-- Cat paw SVG -->
+        <svg viewBox="0 0 24 24"><path d="M12 3C9.24 3 7 5.24 7 8c0 1.77.94 3.32 2.34 4.22C7.96 13.1 7 14.95 7 17H9c0-1.66 1.34-3 3-3s3 1.34 3 3h2c0-2.05-.96-3.9-2.34-4.78C16.06 11.32 17 9.77 17 8c0-2.76-2.24-5-5-5zm0 7c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+      </div>
+      <span class="logo-name">小猫咪</span>
+    </div>
+    <div class="hdr-btns">
+      <button class="hdr-btn" aria-label="通知">
+        <div class="notif-pip"></div>
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="hdr-btn" aria-label="搜索">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero card -->
+    <div class="home-hero fade-up">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-info">
+            <div class="hero-greeting">早上好，主人</div>
+            <div class="hero-name">喵小橘</div>
+            <div class="hero-breed">橘猫 &nbsp;·&nbsp; 1岁 2个月 &nbsp;<span class="chip chip-green">健康</span></div>
+          </div>
+          <div class="cat-avatar">
+            <!-- Cat face SVG -->
+            <svg viewBox="0 0 56 56" fill="none">
+              <!-- Ears -->
+              <path d="M14 24 L8 10 L20 18 Z" fill="rgba(249,115,22,.7)" stroke="rgba(249,115,22,.4)" stroke-width=".5"/>
+              <path d="M42 24 L48 10 L36 18 Z" fill="rgba(249,115,22,.7)" stroke="rgba(249,115,22,.4)" stroke-width=".5"/>
+              <!-- Inner ears -->
+              <path d="M14 22 L10 13 L19 19 Z" fill="rgba(245,166,35,.5)"/>
+              <path d="M42 22 L46 13 L37 19 Z" fill="rgba(245,166,35,.5)"/>
+              <!-- Head -->
+              <ellipse cx="28" cy="32" rx="18" ry="16" fill="rgba(249,115,22,.25)" stroke="rgba(249,115,22,.35)" stroke-width="1"/>
+              <!-- Eyes -->
+              <ellipse cx="22" cy="30" rx="3.5" ry="4" fill="var(--fg-100)"/>
+              <ellipse cx="34" cy="30" rx="3.5" ry="4" fill="var(--fg-100)"/>
+              <ellipse cx="22" cy="30.5" rx="2" ry="2.5" fill="#1A0E06"/>
+              <ellipse cx="34" cy="30.5" rx="2" ry="2.5" fill="#1A0E06"/>
+              <circle cx="22.8" cy="29.5" r=".8" fill="#fff"/>
+              <circle cx="34.8" cy="29.5" r=".8" fill="#fff"/>
+              <!-- Nose -->
+              <path d="M26.5 35 L28 33.5 L29.5 35 L28 36 Z" fill="rgba(245,166,35,.9)"/>
+              <!-- Mouth -->
+              <path d="M25 36.5 Q28 38.5 31 36.5" stroke="rgba(249,115,22,.6)" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <!-- Whiskers -->
+              <line x1="8" y1="34" x2="21" y2="35" stroke="rgba(253,220,180,.5)" stroke-width=".8"/>
+              <line x1="8" y1="36" x2="21" y2="36" stroke="rgba(253,220,180,.5)" stroke-width=".8"/>
+              <line x1="35" y1="35" x2="48" y2="34" stroke="rgba(253,220,180,.5)" stroke-width=".8"/>
+              <line x1="35" y1="36" x2="48" y2="36" stroke="rgba(253,220,180,.5)" stroke-width=".8"/>
+            </svg>
+          </div>
+        </div>
+        <!-- Bento stats -->
+        <div class="hero-stats">
+          <div class="hs-cell">
+            <div class="hs-num">3</div>
+            <div class="hs-lbl">今日喂食</div>
+            <div class="hs-bar"><div class="hs-fill" style="width:60%;background:linear-gradient(90deg,var(--or-600),var(--or-400));"></div></div>
+          </div>
+          <div class="hs-cell">
+            <div class="hs-num good">42</div>
+            <div class="hs-lbl">连续陪伴</div>
+            <div class="hs-bar"><div class="hs-fill" style="width:84%;background:linear-gradient(90deg,#15803D,var(--green));"></div></div>
+          </div>
+          <div class="hs-cell">
+            <div class="hs-num">4.2<small style="font-size:.65rem;">kg</small></div>
+            <div class="hs-lbl">体重正常</div>
+            <div class="hs-bar"><div class="hs-fill" style="width:72%;background:linear-gradient(90deg,#1D4ED8,var(--blue));"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions — asymmetric grid -->
+    <div class="section-row fade-up" style="transition-delay:.08s">
+      <span class="section-title">今日待办</span>
+      <span class="section-action">全部</span>
+    </div>
+    <div class="qa-grid fade-up" style="transition-delay:.12s">
+      <!-- Wide card: feed (most important) -->
+      <div class="qa-card wide">
+        <div class="qa-icon qa-icon-or">
+          <svg viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-8-15.03-8-15.03 0h15.03zM1.02 17h15v2h-15z"/></svg>
+        </div>
+        <div class="qa-text">
+          <div class="qa-label">记录晚餐</div>
+          <div class="qa-sub">建议 18:00 · 猫粮 25g + 湿粮一份</div>
+        </div>
+        <span class="chip chip-or">待完成</span>
+      </div>
+      <!-- 2-col cards -->
+      <div class="qa-card">
+        <div class="qa-icon qa-icon-bl">
+          <svg viewBox="0 0 24 24"><path d="M9.5 15.5c.83 0 1.5-.67 1.5-1.5S10.33 12.5 9.5 12.5 8 13.17 8 14s.67 1.5 1.5 1.5zM20 9V7h-2V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2v-2h-2V9h2zm-4 10H4V5h12v14z"/></svg>
+        </div>
+        <div class="qa-label">玩耍计时</div>
+        <div class="qa-sub">今日 15 min</div>
+      </div>
+      <div class="qa-card">
+        <div class="qa-icon qa-icon-gn">
+          <svg viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9zM5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02 2.44c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-2.44c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.6-1.86-1.44-2.28.19-.59.31-1.23.31-1.91 0-3.31-2.69-6-6-6S3 4.69 3 8c0 .68.12 1.32.31 1.91C2.6 10.39 2 11.25 2 12.25 2 13.63 3.12 14.75 4.5 14.75c.53 0 1.01-.16 1.42-.44l.02 2.44c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5z"/></svg>
+        </div>
+        <div class="qa-label">健康日志</div>
+        <div class="qa-sub">本周 良好</div>
+      </div>
+      <div class="qa-card">
+        <div class="qa-icon qa-icon-gl">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="qa-label">疫苗提醒</div>
+        <div class="qa-sub">30 天后到期</div>
+      </div>
+      <div class="qa-card">
+        <div class="qa-icon qa-icon-pu">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="3" y="3" width="4" height="4" rx="1"/></svg>
+        </div>
+        <div class="qa-label">体重记录</div>
+        <div class="qa-sub">上次 4.2 kg</div>
+      </div>
+      <div class="qa-card">
+        <div class="qa-icon qa-icon-pk">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="qa-label">今日心情</div>
+        <div class="qa-sub">记录一下</div>
+      </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="section-row fade-up" style="transition-delay:.16s">
+      <span class="section-title">今日日程</span>
+      <span class="section-action">编辑</span>
+    </div>
+    <div class="sched-card fade-up" style="transition-delay:.20s">
+      <div class="sched-head">
+        <span class="sched-head-l">4月7日 · 星期一</span>
+        <span class="sched-head-r">3 / 5 完成</span>
+      </div>
+      <div class="sched-row">
+        <span class="sched-time">08:00</span>
+        <span class="sched-dot sd-done"></span>
+        <div class="sched-body"><strong>早餐</strong><span>猫粮 25g · 罐头半份</span></div>
+        <span class="chip chip-green">✓</span>
+      </div>
+      <div class="sched-row">
+        <span class="sched-time">10:00</span>
+        <span class="sched-dot sd-done"></span>
+        <div class="sched-body"><strong>日光浴 20min</strong><span>晒背 · 毛发护理</span></div>
+        <span class="chip chip-green">✓</span>
+      </div>
+      <div class="sched-row">
+        <span class="sched-time">12:30</span>
+        <span class="sched-dot sd-done"></span>
+        <div class="sched-body"><strong>午餐</strong><span>猫粮 20g</span></div>
+        <span class="chip chip-green">✓</span>
+      </div>
+      <div class="sched-row">
+        <span class="sched-time">15:00</span>
+        <span class="sched-dot sd-pend"></span>
+        <div class="sched-body"><strong>玩耍时间</strong><span>逗猫棒 · 建议 15–20min</span></div>
+        <span class="chip chip-or">待办</span>
+      </div>
+      <div class="sched-row">
+        <span class="sched-time">18:00</span>
+        <span class="sched-dot sd-pend"></span>
+        <div class="sched-body"><strong>晚餐</strong><span>猫粮 25g · 湿粮一份</span></div>
+        <span class="chip chip-or">待办</span>
+      </div>
+    </div>
+
+    <!-- Health ring -->
+    <div class="section-row fade-up" style="transition-delay:.24s">
+      <span class="section-title">健康状态</span>
+      <span class="section-action">查看报告</span>
+    </div>
+    <div class="health-card fade-up" style="transition-delay:.28s">
+      <div class="health-ring">
+        <svg viewBox="0 0 60 60">
+          <circle class="ring-bg" cx="30" cy="30" r="26"/>
+          <circle class="ring-fill" cx="30" cy="30" r="26"/>
+        </svg>
+        <div class="ring-center">92</div>
+      </div>
+      <div class="health-text">
+        <strong>综合健康评分</strong>
+        <p>体重正常 · 疫苗 30 天后到期 · 饮食规律<br>建议: 增加每日玩耍时间</p>
+      </div>
+      <button class="health-btn">详情 →</button>
+    </div>
+
+    <div class="sp-20"></div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 2 — DIARY (日记)
+═══════════════════════════════════════════════════ -->
+<div id="s-diary" class="screen">
+
+  <header class="top-bar">
+    <span class="page-title">成长日记</span>
+    <div class="hdr-btns">
+      <button class="hdr-btn" aria-label="搜索">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Banner -->
+    <div class="diary-banner fade-up">
+      <div class="diary-banner-text">
+        <div class="diary-banner-eyebrow">喵小橘 · 成长记录</div>
+        <div class="diary-banner-title">87 篇温柔的<br>日常故事</div>
+        <div class="diary-banner-sub">记录下每一个与橘橘的珍贵瞬间</div>
+      </div>
+      <div class="diary-banner-stats">
+        <div class="dbs"><div class="dbs-num">42</div><div class="dbs-lbl">连续天</div></div>
+        <div class="dbs"><div class="dbs-num">234</div><div class="dbs-lbl">张照片</div></div>
+      </div>
+    </div>
+
+    <!-- Calendar strip -->
+    <div class="section-row fade-up" style="transition-delay:.06s">
+      <span class="section-title">4月</span>
+      <span class="section-action">月视图</span>
+    </div>
+    <div class="cal-strip fade-up" style="transition-delay:.10s">
+      <div class="cal-day"><div class="cal-wd">一</div><div class="cal-dd">1</div><div class="cal-dot-row"><div class="cal-dot" style="background:var(--or-400);"></div></div></div>
+      <div class="cal-day"><div class="cal-wd">二</div><div class="cal-dd">2</div><div class="cal-dot-row"><div class="cal-dot" style="background:var(--green);"></div><div class="cal-dot" style="background:var(--or-400);"></div></div></div>
+      <div class="cal-day"><div class="cal-wd">三</div><div class="cal-dd">3</div><div class="cal-dot-row"><div class="cal-dot" style="background:var(--or-400);"></div></div></div>
+      <div class="cal-day"><div class="cal-wd">四</div><div class="cal-dd">4</div><div class="cal-dot-row"><div class="cal-dot" style="background:var(--or-400);"></div><div class="cal-dot" style="background:var(--gold);"></div></div></div>
+      <div class="cal-day"><div class="cal-wd">五</div><div class="cal-dd">5</div><div class="cal-dot-row"><div class="cal-dot" style="background:var(--or-400);"></div></div></div>
+      <div class="cal-day"><div class="cal-wd">六</div><div class="cal-dd">6</div><div class="cal-dot-row"><div class="cal-dot" style="background:var(--green);"></div></div></div>
+      <div class="cal-day on"><div class="cal-wd">日</div><div class="cal-dd">7</div><div class="cal-dot-row"><div class="cal-dot"></div></div></div>
+    </div>
+
+    <!-- Today entries -->
+    <div class="section-row fade-up" style="transition-delay:.14s">
+      <span class="section-title">今日记录</span>
+    </div>
+
+    <div class="dentry fade-up" style="transition-delay:.18s">
+      <div class="dentry-head">
+        <span class="dentry-time">08:32</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-600)" stroke-width="1.8" style="flex-shrink:0;"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05z"/></svg>
+        <span class="dentry-type">喂食记录</span>
+        <span style="margin-left:auto;"><span class="chip chip-green">✓ 完成</span></span>
+      </div>
+      <div class="dentry-body">
+        <p>橘橘今天很乖，早餐吃得干干净净！毛色越来越光亮，状态超好。</p>
+        <div class="dentry-tags">
+          <span class="chip chip-or">猫粮 25g</span>
+          <span class="chip chip-blue">金枪鱼罐头 ½</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dentry fade-up" style="transition-delay:.22s">
+      <div class="dentry-head">
+        <span class="dentry-time">10:15</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-600)" stroke-width="1.8" style="flex-shrink:0;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span class="dentry-type">日光浴 · 20min</span>
+        <span style="margin-left:auto;"><span class="chip chip-gold">精彩</span></span>
+      </div>
+      <div class="dentry-body">
+        <p>阳光超好，橘橘趴在窗台晒了整整20分钟，一动不动，超级可爱！</p>
+      </div>
+      <div class="dentry-photos">
+        <div class="dphoto"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+        <div class="dphoto"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+        <div class="dphoto"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+      </div>
+    </div>
+
+    <div class="dentry fade-up" style="transition-delay:.26s">
+      <div class="dentry-head">
+        <span class="dentry-time">12:00</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-600)" stroke-width="1.8" style="flex-shrink:0;"><path d="M9.5 15.5c.83 0 1.5-.67 1.5-1.5S10.33 12.5 9.5 12.5 8 13.17 8 14s.67 1.5 1.5 1.5z"/><rect x="2" y="5" width="20" height="14" rx="2"/></svg>
+        <span class="dentry-type">玩耍 · 15min</span>
+        <span style="margin-left:auto;"><span class="chip chip-blue">活力</span></span>
+      </div>
+      <div class="dentry-body">
+        <p>逗猫棒玩了一会儿，橘橘跳得好高！玩完立刻去喝水，消耗了不少热量。</p>
+        <div class="dentry-tags">
+          <span class="chip chip-gold">消耗约 28kcal</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Past entry -->
+    <div class="section-row fade-up" style="transition-delay:.30s">
+      <span class="section-title">历史记录</span>
+      <span class="section-action">全部日记</span>
+    </div>
+    <div class="dentry fade-up" style="transition-delay:.34s">
+      <div class="dentry-head">
+        <span class="dentry-time" style="background:var(--surf-2);color:var(--fg-600);">4月6日</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fg-600)" stroke-width="1.8" style="flex-shrink:0;"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span class="dentry-type">体检报告</span>
+        <span style="margin-left:auto;"><span class="chip chip-green">全部正常</span></span>
+      </div>
+      <div class="dentry-body">
+        <p>带橘橘做了常规体检。体重 4.2kg，牙齿健康，医生说状态非常好！</p>
+        <div class="dentry-tags">
+          <span class="chip chip-green">体重正常</span>
+          <span class="chip chip-blue">复诊: 7月6日</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp-20"></div>
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" aria-label="添加日记">
+    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 3 — DISCOVER (发现)
+═══════════════════════════════════════════════════ -->
+<div id="s-discover" class="screen">
+
+  <header class="top-bar">
+    <span class="page-title">发现好物</span>
+    <div class="hdr-btns">
+      <button class="hdr-btn" aria-label="筛选">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-wrap fade-up">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" placeholder="搜索猫咪知识、好物推荐…" aria-label="搜索">
+      </div>
+    </div>
+
+    <div class="pill-strip fade-up" style="transition-delay:.06s">
+      <button class="pill on">全部</button>
+      <button class="pill">猫粮推荐</button>
+      <button class="pill">健康知识</button>
+      <button class="pill">玩具好物</button>
+      <button class="pill">行为解读</button>
+      <button class="pill">护理技巧</button>
+    </div>
+
+    <!-- Featured article -->
+    <div class="art-card fade-up" style="transition-delay:.10s">
+      <div class="art-cover" style="background:linear-gradient(145deg,rgba(233,88,10,.25),rgba(245,166,35,.15));">
+        <svg viewBox="0 0 24 24"><path d="M12 3C9.24 3 7 5.24 7 8c0 1.77.94 3.32 2.34 4.22C7.96 13.1 7 14.95 7 17H9c0-1.66 1.34-3 3-3s3 1.34 3 3h2c0-2.05-.96-3.9-2.34-4.78C16.06 11.32 17 9.77 17 8c0-2.76-2.24-5-5-5z"/></svg>
+      </div>
+      <div class="art-body">
+        <div class="art-meta"><span class="chip chip-or">健康知识</span><span class="art-min">5 分钟阅读</span></div>
+        <div class="art-title">橘猫为什么总是那么能吃？科学解读猫咪食欲背后的秘密</div>
+        <p class="art-excerpt">橘猫的"吃货"天性背后，藏着哪些遗传和行为学的秘密？一文读懂。</p>
+        <div class="art-footer">
+          <div class="art-author">
+            <div class="art-avi"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <span class="art-aname">猫博士 · 陈医生</span>
+          </div>
+          <div class="art-likes">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            1,284
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="art-card fade-up" style="transition-delay:.14s">
+      <div class="art-cover" style="background:linear-gradient(145deg,rgba(29,78,216,.20),rgba(96,165,250,.10));">
+        <svg viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9z"/><path d="M5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02 2.44c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-2.44c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.6-1.86-1.44-2.28.19-.59.31-1.23.31-1.91 0-3.31-2.69-6-6-6S3 4.69 3 8c0 .68.12 1.32.31 1.91C2.6 10.39 2 11.25 2 12.25z"/></svg>
+      </div>
+      <div class="art-body">
+        <div class="art-meta"><span class="chip chip-blue">疫苗指南</span><span class="art-min">3 分钟阅读</span></div>
+        <div class="art-title">猫咪疫苗完整时间表：新手主人必看清单</div>
+        <p class="art-excerpt">从第一次注射到每年加强，完整免疫计划让你的猫咪健康又安全。</p>
+        <div class="art-footer">
+          <div class="art-author">
+            <div class="art-avi"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <span class="art-aname">宠医在线</span>
+          </div>
+          <div class="art-likes">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            892
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended products -->
+    <div class="section-row fade-up" style="transition-delay:.18s">
+      <span class="section-title">为橘橘推荐</span>
+      <span class="section-action">更多</span>
+    </div>
+    <div class="prod-scroll fade-up" style="transition-delay:.22s">
+      <div class="prod-card">
+        <div class="prod-img">
+          <svg viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05z"/></svg>
+        </div>
+        <div class="prod-name">皇家猫粮室内成猫 2kg</div>
+        <div class="prod-price">¥168</div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img">
+          <svg viewBox="0 0 24 24"><path d="M14 6l-1-2H5v17h2v-7h5l1 2h7V6h-6zm4 8h-4l-1-2H7V6h5l1 2h5v6z"/></svg>
+        </div>
+        <div class="prod-name">逗猫棒加长羽毛款</div>
+        <div class="prod-price">¥28</div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <div class="prod-name">猫咪舒适记忆棉垫</div>
+        <div class="prod-price">¥89</div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img">
+          <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+        </div>
+        <div class="prod-name">猫咪专用沐浴露</div>
+        <div class="prod-price">¥45</div>
+      </div>
+    </div>
+
+    <div class="art-card fade-up" style="transition-delay:.26s">
+      <div class="art-cover" style="background:linear-gradient(145deg,rgba(21,128,61,.18),rgba(74,222,128,.08));">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="art-body">
+        <div class="art-meta"><span class="chip chip-green">护理技巧</span><span class="art-min">4 分钟阅读</span></div>
+        <div class="art-title">换毛季护理指南：减少掉毛的 5 个实用方法</div>
+        <p class="art-excerpt">春秋换毛季，如何减少家里的"毛发漫天"？这五招帮你轻松应对。</p>
+        <div class="art-footer">
+          <div class="art-author">
+            <div class="art-avi"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <span class="art-aname">宠物美容师小云</span>
+          </div>
+          <div class="art-likes">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            2,051
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp-20"></div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 4 — PROFILE (我的)
+═══════════════════════════════════════════════════ -->
+<div id="s-profile" class="screen">
+
+  <header class="top-bar">
+    <span class="page-title">我的</span>
+    <div class="hdr-btns">
+      <button class="hdr-btn" aria-label="编辑">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Profile card -->
+    <div class="profile-card fade-up">
+      <div class="profile-user">
+        <div class="user-avi">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div class="user-name">橘子的铲屎官</div>
+          <div class="user-level">
+            <span class="chip chip-gold" style="padding:2px 8px;">Lv.12</span>
+            资深铲屎官
+          </div>
+          <div class="xp-bar"><div class="xp-fill"></div></div>
+          <div class="xp-cap">680 / 1000 经验 → Lv.13</div>
+        </div>
+      </div>
+      <div class="prof-stats">
+        <div class="ps"><div class="ps-num">87</div><div class="ps-lbl">日记</div></div>
+        <div class="ps"><div class="ps-num">42</div><div class="ps-lbl">连续天</div></div>
+        <div class="ps"><div class="ps-num">234</div><div class="ps-lbl">照片</div></div>
+        <div class="ps"><div class="ps-num">12</div><div class="ps-lbl">成就</div></div>
+      </div>
+    </div>
+
+    <!-- My cats -->
+    <div class="section-row fade-up" style="transition-delay:.08s">
+      <span class="section-title">我的猫咪</span>
+      <span class="section-action">管理</span>
+    </div>
+    <div class="cats-scroll fade-up" style="transition-delay:.12s">
+      <div class="cat-chip on">
+        <div class="cat-chip-avi">
+          <svg viewBox="0 0 24 24"><path d="M12 3C9.24 3 7 5.24 7 8c0 1.77.94 3.32 2.34 4.22C7.96 13.1 7 14.95 7 17H9c0-1.66 1.34-3 3-3s3 1.34 3 3h2c0-2.05-.96-3.9-2.34-4.78C16.06 11.32 17 9.77 17 8c0-2.76-2.24-5-5-5z"/></svg>
+        </div>
+        <div class="cat-chip-name">喵小橘</div>
+        <div class="cat-chip-breed">橘猫 · 1y 2m</div>
+      </div>
+      <div class="cat-chip">
+        <div class="cat-chip-avi" style="background:linear-gradient(145deg,rgba(148,163,184,.18),rgba(100,116,139,.10));">
+          <svg viewBox="0 0 24 24"><path d="M12 3C9.24 3 7 5.24 7 8c0 1.77.94 3.32 2.34 4.22C7.96 13.1 7 14.95 7 17H9c0-1.66 1.34-3 3-3s3 1.34 3 3h2c0-2.05-.96-3.9-2.34-4.78C16.06 11.32 17 9.77 17 8c0-2.76-2.24-5-5-5z"/></svg>
+        </div>
+        <div class="cat-chip-name">小白</div>
+        <div class="cat-chip-breed">白猫 · 3y</div>
+      </div>
+      <div class="add-cat-chip">
+        <div class="add-cat-circle">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="add-cat-lbl">添加</div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="section-row fade-up" style="transition-delay:.16s">
+      <span class="section-title">成就徽章</span>
+      <span class="section-action">全部</span>
+    </div>
+    <div class="achv-strip fade-up" style="transition-delay:.20s">
+      <div class="achv won">
+        <div class="achv-icon achv-icon-won">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="achv-lbl">坚持达人</div>
+      </div>
+      <div class="achv won">
+        <div class="achv-icon achv-icon-won">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <div class="achv-lbl">摄影大师</div>
+      </div>
+      <div class="achv won">
+        <div class="achv-icon achv-icon-won">
+          <svg viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34z"/></svg>
+        </div>
+        <div class="achv-lbl">喂食专家</div>
+      </div>
+      <div class="achv won">
+        <div class="achv-icon achv-icon-won">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="achv-lbl">爱猫大使</div>
+      </div>
+      <div class="achv">
+        <div class="achv-icon achv-icon-locked">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="achv-lbl">百日达人</div>
+      </div>
+      <div class="achv">
+        <div class="achv-icon achv-icon-locked">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="achv-lbl">健康卫士</div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="sp-8"></div>
+
+    <div class="menu-block fade-up" style="transition-delay:.24s">
+      <div class="menu-section-lbl">猫咪管理</div>
+      <div class="menu-row">
+        <div class="mi mi-or"><svg viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9z"/></svg></div>
+        <span class="menu-lbl">健康档案</span>
+        <span class="menu-val">4月6日更新</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+      <div class="menu-row">
+        <div class="mi mi-bl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <span class="menu-lbl">疫苗提醒</span>
+        <span class="chip chip-gold" style="font-size:.68rem;">30天后</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+      <div class="menu-row">
+        <div class="mi mi-gn"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <span class="menu-lbl">体重曲线</span>
+        <span class="menu-val">4.2 kg</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+    </div>
+
+    <div class="menu-block fade-up" style="transition-delay:.28s">
+      <div class="menu-section-lbl">账户与偏好</div>
+      <div class="menu-row">
+        <div class="mi mi-pu"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <span class="menu-lbl">隐私与安全</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+      <div class="menu-row">
+        <div class="mi mi-gl"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <span class="menu-lbl">通知设置</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+      <div class="menu-row">
+        <div class="mi mi-gr"><svg viewBox="0 0 24 24"><polyline points="16 17 21 12 16 7"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></div>
+        <span class="menu-lbl">数据备份</span>
+        <span class="menu-val">今天</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+    </div>
+
+    <div class="menu-block fade-up" style="transition-delay:.32s">
+      <div class="menu-section-lbl">帮助</div>
+      <div class="menu-row">
+        <div class="mi mi-bl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="menu-lbl">使用帮助</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+      <div class="menu-row">
+        <div class="mi mi-rd"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <span class="menu-lbl">联系客服</span>
+        <span class="menu-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+    </div>
+
+    <div style="padding:16px 20px;">
+      <button class="logout-btn">退出登录</button>
+    </div>
+
+    <div style="text-align:center;padding-bottom:20px;">
+      <span style="font:400 .68rem var(--font-b);color:var(--fg-600);">小猫咪 v3.0 · 用心为猫主人打造</span>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     BOTTOM NAVIGATION (Glassmorphic)
+═══════════════════════════════════════════════════ -->
+<nav class="bottom-nav" aria-label="主导航">
+  <button class="nav-tab on" onclick="gotoTab('home',this)">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    首页
+    <div class="nav-pip"></div>
+  </button>
+  <button class="nav-tab" onclick="gotoTab('diary',this)">
+    <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+    日记
+    <div class="nav-pip"></div>
+  </button>
+  <button class="nav-tab" onclick="gotoTab('discover',this)">
+    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    发现
+    <div class="nav-pip"></div>
+  </button>
+  <button class="nav-tab" onclick="gotoTab('profile',this)">
+    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    我的
+    <div class="nav-pip"></div>
+  </button>
+</nav>
+
+<script>
+/* Screen navigation */
+const SCREENS = { home:'s-home', diary:'s-diary', discover:'s-discover', profile:'s-profile' };
+
+function gotoTab(id, btn) {
+  Object.values(SCREENS).forEach(s => document.getElementById(s).classList.remove('active'));
+  document.getElementById(SCREENS[id]).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on');
+  window.scrollTo({ top:0, behavior:'smooth' });
+  // Re-run fade-up for new screen
+  setTimeout(runFadeUps, 50);
+}
+
+/* Scroll-based fade-up animations */
+function runFadeUps() {
+  const els = document.querySelectorAll('.screen.active .fade-up');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
+}
+runFadeUps();
+
+/* Topic pill toggle */
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+  });
+});
+
+/* Calendar day toggle */
+document.querySelectorAll('.cal-day').forEach(d => {
+  d.addEventListener('click', () => {
+    d.closest('.cal-strip').querySelectorAll('.cal-day').forEach(x => x.classList.remove('on'));
+    d.classList.add('on');
+  });
+});
+
+/* FAB pulse */
+const fab = document.querySelector('.fab');
+if (fab) fab.addEventListener('click', () => {
+  fab.style.transform = 'scale(0.88)';
+  setTimeout(() => fab.style.transform = '', 160);
+});
+</script>
+</body>
+</html>

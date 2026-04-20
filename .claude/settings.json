@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/HP/OneDrive/Desktop//**)",
+      "WebFetch(domain:www.thedarenetwork.com)",
+      "WebFetch(domain:urchaag.com)",
+      "Bash(python3 \"c:/Users/HP/OneDrive/Desktop/UI-UX claude code system/src/ui-ux-pro-max/scripts/search.py\" \"D2C ecommerce wooden toys children montessori natural organic\" --design-system -p \"Urchaag\" -f markdown)",
+      "Bash(python3 \"c:/Users/HP/OneDrive/Desktop/UI-UX claude code system/src/ui-ux-pro-max/scripts/search.py\" \"D2C ecommerce wooden toys children montessori natural\" --design-system -p \"Urchaag\" -f markdown)",
+      "Bash(py -3 \"c:/Users/HP/OneDrive/Desktop/UI-UX claude code system/src/ui-ux-pro-max/scripts/search.py\" \"D2C ecommerce wooden toys children montessori natural\" --design-system -p \"Urchaag\" -f markdown)",
+      "Bash(py -3 \"c:/Users/HP/OneDrive/Desktop/UI-UX claude code system/src/ui-ux-pro-max/scripts/search.py\" \"ecommerce D2C product listing color\" --domain color -n 3)",
+      "Bash(py -3 \"c:/Users/HP/OneDrive/Desktop/UI-UX claude code system/src/ui-ux-pro-max/scripts/search.py\" \"natural organic children playful warm\" --domain typography -n 3)",
+      "WebFetch(domain:www.shumee.in)",
+      "WebFetch(domain:arirotoys.com)",
+      "WebFetch(domain:bloontoys.com)",
+      "WebFetch(domain:www.curiouscub.in)",
+      "WebFetch(domain:www.woodbeetoys.com)",
+      "Bash(py -3 \"c:/Users/HP/OneDrive/Desktop/UI-UX claude code system/src/ui-ux-pro-max/scripts/search.py\" \"ecommerce D2C children toys natural wooden\" --domain style -n 5)",
+      "Bash(py -3 \"c:/Users/HP/OneDrive/Desktop/UI-UX claude code system/src/ui-ux-pro-max/scripts/search.py\" \"ecommerce product listing cart checkout trust\" --domain ux -n 5)",
+      "Read(//c/Users/HP/.claude/projects/c--Users-HP-OneDrive-Desktop-UI-UX-claude-code-system/**)",
+      "Bash(python3 -c ':*)",
+      "Bash(python src/ui-ux-pro-max/scripts/search.py \"pet care mobile app premium\" --domain style -n 3)",
+      "Bash(python3 src/ui-ux-pro-max/scripts/search.py \"pet care mobile app premium\" --domain style -n 3)",
+      "Bash(python src/ui-ux-pro-max/scripts/search.py \"pet care warm luxury premium mobile\" --domain color -n 2)",
+      "Bash(python3 src/ui-ux-pro-max/scripts/search.py \"pet care warm luxury\" --domain color -n 2)",
+      "Bash(python src/ui-ux-pro-max/scripts/search.py \"natural organic wooden toys e-commerce\" --domain style -n 1)",
+      "Bash(git push *)"
+    ]
+  }
+}
